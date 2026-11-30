@@ -289,3 +289,139 @@ print(mf.median())   # 4.0  (sorted: 1 3 5 15)
 2. **K closest points to the origin** using a heap of size k.
 3. **Top K frequent words:** count with a hash map, then use a heap.
 4. **Heap sort:** sort an array using `heapify` and repeated `pop`. What's its time complexity?
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1 — Kth largest in a stream
+::: code-group
+```python [Python]
+import heapq
+
+class KthLargest:
+    def __init__(self, k, nums):
+        self.k = k
+        self.heap = []
+        for n in nums:
+            self.add(n)
+
+    def add(self, val):
+        heapq.heappush(self.heap, val)
+        if len(self.heap) > self.k:
+            heapq.heappop(self.heap)       # keep only the k largest
+        return self.heap[0]                # the smallest of them = k-th largest
+
+kl = KthLargest(3, [4, 5, 8, 2])
+assert [kl.add(x) for x in [3, 5, 10, 9, 4]] == [4, 5, 5, 8, 8]
+```
+
+```go [Go]
+// uses the MinHeap type from the lesson
+type KthLargest struct {
+    k int
+    h *MinHeap
+}
+
+func (s *KthLargest) Add(val int) int {
+    s.h.Push(val)
+    if s.h.Len() > s.k {
+        s.h.Pop()
+    }
+    return s.h.data[0]
+}
+```
+:::
+::::
+
+:::: details Solution 2 — K closest points to the origin
+::: code-group
+```python [Python]
+import heapq
+
+def k_closest(points, k):
+    heap = []                              # max-heap of size k (negated distances)
+    for x, y in points:
+        d = x * x + y * y                  # no need for sqrt to compare
+        heapq.heappush(heap, (-d, x, y))
+        if len(heap) > k:
+            heapq.heappop(heap)            # drop the farthest
+    return sorted([(x, y) for _, x, y in heap], key=lambda p: p[0] ** 2 + p[1] ** 2)
+
+assert k_closest([(1, 3), (-2, 2), (5, 8), (0, 1)], 2) == [(0, 1), (-2, 2)]
+```
+
+```go [Go]
+func kClosest(points [][2]int, k int) [][2]int {
+    dist := func(p [2]int) int { return p[0]*p[0] + p[1]*p[1] }
+    out := slices.Clone(points)
+    slices.SortFunc(out, func(a, b [2]int) int { return dist(a) - dist(b) })
+    return out[:k] // O(n log n); use container/heap of size k for O(n log k)
+}
+```
+:::
+::::
+
+:::: details Solution 3 — Top K frequent words
+::: code-group
+```python [Python]
+import heapq
+from collections import Counter
+
+def top_k_words(words, k):
+    counts = Counter(words)
+    # sort by count (high first), then alphabetically for ties
+    return heapq.nsmallest(k, counts, key=lambda w: (-counts[w], w))
+
+words = ["go", "py", "go", "rust", "py", "go", "c"]
+assert top_k_words(words, 2) == ["go", "py"]
+```
+
+```go [Go]
+func topKWords(words []string, k int) []string {
+    counts := map[string]int{}
+    for _, w := range words {
+        counts[w]++
+    }
+    unique := slices.Collect(maps.Keys(counts))
+    slices.SortFunc(unique, func(a, b string) int {
+        if c := counts[b] - counts[a]; c != 0 {
+            return c
+        }
+        return strings.Compare(a, b)
+    })
+    return unique[:min(k, len(unique))]
+}
+```
+:::
+::::
+
+:::: details Solution 4 — Heap sort
+::: code-group
+```python [Python]
+import heapq
+
+def heap_sort(nums):
+    heap = list(nums)
+    heapq.heapify(heap)                          # O(n)
+    return [heapq.heappop(heap) for _ in range(len(heap))]   # n pops × O(log n)
+
+assert heap_sort([5, 3, 8, 1, 9, 2]) == [1, 2, 3, 5, 8, 9]
+```
+
+```go [Go]
+func heapSort(nums []int) []int {
+    h := &MinHeap{}
+    for _, n := range nums {
+        h.Push(n)
+    }
+    out := make([]int, 0, len(nums))
+    for h.Len() > 0 {
+        out = append(out, h.Pop())
+    }
+    return out
+}
+```
+:::
+**O(n log n)** in every case, and it can be done in place with O(1) extra memory — but it's usually slower than quick sort in practice because it jumps around memory a lot.
+::::

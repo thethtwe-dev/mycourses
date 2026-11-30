@@ -128,3 +128,35 @@ This works even on a 10 GB log file, because only one line is in memory at a tim
 1. Use a comprehension to get all words longer than 4 letters from a sentence, in lowercase.
 2. Build a dict that maps each number 1–10 to `"prime"` or `"not prime"`.
 3. Write a generator `chunks(items, size)` that yields lists of `size` items: `chunks([1,2,3,4,5], 2)` → `[1,2]`, `[3,4]`, `[5]`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+sentence = "Python Makes Programming Really Enjoyable"
+long_words = [w.lower() for w in sentence.split() if len(w) > 4]
+print(long_words)   # ['python', 'makes', 'programming', 'really', 'enjoyable']
+```
+:::
+
+::: details Solution 2
+```python
+def is_prime(n):
+    return n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1))
+
+labels = {n: "prime" if is_prime(n) else "not prime" for n in range(1, 11)}
+print(labels)
+```
+:::
+
+::: details Solution 3
+```python
+def chunks(items, size):
+    for i in range(0, len(items), size):
+        yield items[i:i + size]
+
+print(list(chunks([1, 2, 3, 4, 5], 2)))   # [[1, 2], [3, 4], [5]]
+```
+:::

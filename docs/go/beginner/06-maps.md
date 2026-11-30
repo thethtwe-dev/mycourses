@@ -134,3 +134,71 @@ func addBonus(scores map[string]int) {
 2. Given a slice of words, group them by their first letter into `map[byte][]string`.
 3. Find the first non-repeating character in a string, e.g. `"swiss"` → `'w'`.
 4. Write `invert(m map[string]int) map[int]string`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import "fmt"
+
+func main() {
+    counts := map[rune]int{}
+    for _, ch := range "mississippi" {
+        counts[ch]++
+    }
+    for ch, n := range counts {
+        fmt.Printf("%c: %d\n", ch, n)
+    }
+}
+```
+:::
+
+::: details Solution 2
+```go
+func groupByFirstLetter(words []string) map[byte][]string {
+    groups := map[byte][]string{}
+    for _, w := range words {
+        if w == "" {
+            continue
+        }
+        groups[w[0]] = append(groups[w[0]], w)
+    }
+    return groups
+}
+```
+:::
+
+::: details Solution 3
+```go
+func firstUnique(s string) (rune, bool) {
+    counts := map[rune]int{}
+    for _, ch := range s {
+        counts[ch]++
+    }
+    for _, ch := range s { // second pass keeps the original order
+        if counts[ch] == 1 {
+            return ch, true
+        }
+    }
+    return 0, false
+}
+
+// firstUnique("swiss") → 'w', true
+```
+:::
+
+::: details Solution 4
+```go
+func invert(m map[string]int) map[int]string {
+    out := make(map[int]string, len(m))
+    for k, v := range m {
+        out[v] = k // if two keys share a value, only one survives
+    }
+    return out
+}
+```
+:::

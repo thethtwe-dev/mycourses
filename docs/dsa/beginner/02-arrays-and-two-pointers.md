@@ -247,3 +247,157 @@ fmt.Println(rangeSum(1, 3)) // 6
 2. **Move zeroes:** move all `0`s to the end while keeping the order of other items, in place.
 3. **Container with most water:** given heights, find two lines that hold the most water (two pointers from both ends).
 4. **Minimum size subarray sum:** smallest length of a contiguous subarray whose sum ≥ target (variable sliding window).
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1 — Valid palindrome
+::: code-group
+```python [Python]
+def is_palindrome(s):
+    left, right = 0, len(s) - 1
+    while left < right:
+        if not s[left].isalnum():
+            left += 1
+        elif not s[right].isalnum():
+            right -= 1
+        elif s[left].lower() != s[right].lower():
+            return False
+        else:
+            left += 1
+            right -= 1
+    return True
+
+assert is_palindrome("A man, a plan, a canal: Panama")
+assert not is_palindrome("race a car")
+```
+
+```go [Go]
+func isPalindrome(s string) bool {
+    r := []rune(strings.ToLower(s))
+    left, right := 0, len(r)-1
+    for left < right {
+        switch {
+        case !unicode.IsLetter(r[left]) && !unicode.IsDigit(r[left]):
+            left++
+        case !unicode.IsLetter(r[right]) && !unicode.IsDigit(r[right]):
+            right--
+        case r[left] != r[right]:
+            return false
+        default:
+            left++
+            right--
+        }
+    }
+    return true
+}
+```
+:::
+O(n) time, O(1) extra space.
+::::
+
+:::: details Solution 2 — Move zeroes
+::: code-group
+```python [Python]
+def move_zeroes(nums):
+    write = 0
+    for read in range(len(nums)):
+        if nums[read] != 0:
+            nums[write], nums[read] = nums[read], nums[write]
+            write += 1
+
+a = [0, 1, 0, 3, 12]
+move_zeroes(a)
+assert a == [1, 3, 12, 0, 0]
+```
+
+```go [Go]
+func moveZeroes(nums []int) {
+    write := 0
+    for read := range nums {
+        if nums[read] != 0 {
+            nums[write], nums[read] = nums[read], nums[write]
+            write++
+        }
+    }
+}
+```
+:::
+::::
+
+:::: details Solution 3 — Container with most water
+::: code-group
+```python [Python]
+def max_area(heights):
+    left, right = 0, len(heights) - 1
+    best = 0
+    while left < right:
+        h = min(heights[left], heights[right])
+        best = max(best, h * (right - left))
+        # move the shorter side — the taller one can't do better with a narrower width
+        if heights[left] < heights[right]:
+            left += 1
+        else:
+            right -= 1
+    return best
+
+assert max_area([1, 8, 6, 2, 5, 4, 8, 3, 7]) == 49
+```
+
+```go [Go]
+func maxArea(heights []int) int {
+    left, right, best := 0, len(heights)-1, 0
+    for left < right {
+        h := min(heights[left], heights[right])
+        best = max(best, h*(right-left))
+        if heights[left] < heights[right] {
+            left++
+        } else {
+            right--
+        }
+    }
+    return best
+}
+```
+:::
+::::
+
+:::: details Solution 4 — Minimum size subarray sum
+::: code-group
+```python [Python]
+def min_subarray_len(target, nums):
+    left = total = 0
+    best = float("inf")
+    for right, n in enumerate(nums):
+        total += n
+        while total >= target:           # shrink while still valid
+            best = min(best, right - left + 1)
+            total -= nums[left]
+            left += 1
+    return 0 if best == float("inf") else best
+
+assert min_subarray_len(7, [2, 3, 1, 2, 4, 3]) == 2   # [4, 3]
+assert min_subarray_len(100, [1, 2, 3]) == 0
+```
+
+```go [Go]
+func minSubarrayLen(target int, nums []int) int {
+    left, total, best := 0, 0, math.MaxInt
+    for right, n := range nums {
+        total += n
+        for total >= target {
+            best = min(best, right-left+1)
+            total -= nums[left]
+            left++
+        }
+    }
+    if best == math.MaxInt {
+        return 0
+    }
+    return best
+}
+```
+:::
+Each index enters and leaves the window once → O(n).
+::::

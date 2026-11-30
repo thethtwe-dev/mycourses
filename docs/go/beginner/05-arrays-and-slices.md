@@ -152,3 +152,72 @@ A nil slice behaves like an empty slice in almost every way — you don't need t
 2. Write `unique(s []string) []string` that removes duplicates while keeping order.
 3. Write `chunk(s []int, size int) [][]int` that splits a slice into groups.
 4. Experiment: append to a slice in a loop and print `len` and `cap` after each append. What pattern do you see?
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+func reverse(s []int) []int {
+    out := make([]int, len(s))
+    for i, v := range s {
+        out[len(s)-1-i] = v
+    }
+    return out
+}
+```
+:::
+
+::: details Solution 2
+```go
+func unique(s []string) []string {
+    seen := map[string]bool{}
+    var out []string
+    for _, v := range s {
+        if !seen[v] {
+            seen[v] = true
+            out = append(out, v)
+        }
+    }
+    return out
+}
+```
+:::
+
+::: details Solution 3
+```go
+func chunk(s []int, size int) [][]int {
+    var out [][]int
+    for i := 0; i < len(s); i += size {
+        end := min(i+size, len(s))
+        out = append(out, s[i:end])
+    }
+    return out
+}
+
+// chunk([]int{1, 2, 3, 4, 5}, 2) → [[1 2] [3 4] [5]]
+```
+:::
+
+::: details Solution 4
+```go
+package main
+
+import "fmt"
+
+func main() {
+    var s []int
+    prevCap := -1
+    for i := range 20 {
+        s = append(s, i)
+        if cap(s) != prevCap {
+            fmt.Printf("len=%2d cap=%2d\n", len(s), cap(s))
+            prevCap = cap(s)
+        }
+    }
+}
+```
+
+Output: capacity jumps `1, 2, 4, 8, 16, 32...` — it **doubles** each time the slice is full (for large slices Go grows more slowly, about 1.25×). Because growth is rare, `append` is O(1) on average.
+:::

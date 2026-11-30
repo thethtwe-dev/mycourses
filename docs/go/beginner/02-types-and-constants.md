@@ -159,3 +159,92 @@ Now the compiler stops you from mixing `Celsius` and `Fahrenheit` by accident.
 2. Convert the string `"250"` to an int, add 50, and convert it back to a string.
 3. Count the characters (runes) in `"မင်္ဂလာပါ"` and compare with `len()`.
 4. Define a `Size` type with constants `Small`, `Medium`, `Large` using `iota`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import "fmt"
+
+func main() {
+    var total int
+    fmt.Print("Seconds: ")
+    fmt.Scan(&total)
+
+    hours := total / 3600
+    minutes := total % 3600 / 60
+    seconds := total % 60
+    fmt.Printf("%d hours %d minutes %d seconds\n", hours, minutes, seconds)
+}
+```
+:::
+
+::: details Solution 2
+```go
+package main
+
+import (
+    "fmt"
+    "strconv"
+)
+
+func main() {
+    n, err := strconv.Atoi("250")
+    if err != nil {
+        fmt.Println("not a number:", err)
+        return
+    }
+    s := strconv.Itoa(n + 50)
+    fmt.Printf("%q\n", s) // "300"
+}
+```
+:::
+
+::: details Solution 3
+```go
+package main
+
+import (
+    "fmt"
+    "unicode/utf8"
+)
+
+func main() {
+    s := "မင်္ဂလာပါ"
+    fmt.Println(len(s))                    // 27 bytes
+    fmt.Println(len([]rune(s)))            // 9 runes
+    fmt.Println(utf8.RuneCountInString(s)) // 9 — same, without allocating a slice
+}
+```
+
+Each Myanmar code point takes 3 bytes in UTF-8, so `len()` (bytes) is 3× the rune count. Note that one *visible* syllable can be several runes.
+:::
+
+::: details Solution 4
+```go
+package main
+
+import "fmt"
+
+type Size int
+
+const (
+    Small Size = iota
+    Medium
+    Large
+)
+
+func (s Size) String() string {
+    return [...]string{"Small", "Medium", "Large"}[s]
+}
+
+func main() {
+    fmt.Println(Small, Medium, Large)     // Small Medium Large
+    fmt.Println(int(Small), int(Large))   // 0 2
+}
+```
+:::

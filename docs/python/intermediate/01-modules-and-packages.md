@@ -143,3 +143,74 @@ Tools like **uv** and **Poetry** manage virtual environments and dependencies fo
 1. Create a module `geometry.py` with functions for the area of a circle, rectangle and triangle. Import and use them from `main.py`.
 2. Create a virtual environment, install `requests`, and print the name of a GitHub user from `https://api.github.com/users/<username>`.
 3. Use the `random` module to build a password generator that mixes letters, digits and symbols.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+# geometry.py
+import math
+
+def circle_area(r):
+    return math.pi * r ** 2
+
+def rectangle_area(w, h):
+    return w * h
+
+def triangle_area(base, height):
+    return base * height / 2
+```
+
+<!-- check: skip -->
+```python
+# main.py
+import geometry
+
+print(geometry.circle_area(2))
+print(geometry.rectangle_area(3, 4))
+print(geometry.triangle_area(6, 3))
+```
+:::
+
+::: details Solution 2
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install requests
+```
+
+<!-- check: skip -->
+```python
+import requests
+
+username = "torvalds"
+response = requests.get(f"https://api.github.com/users/{username}", timeout=10)
+response.raise_for_status()
+data = response.json()
+print(data["name"], "-", data["public_repos"], "public repos")
+```
+:::
+
+::: details Solution 3
+```python
+import random
+import string
+
+def make_password(length=12):
+    letters = string.ascii_letters
+    digits = string.digits
+    symbols = "!@#$%^&*"
+    # guarantee at least one of each, then fill the rest randomly
+    chars = [random.choice(letters), random.choice(digits), random.choice(symbols)]
+    pool = letters + digits + symbols
+    chars += [random.choice(pool) for _ in range(length - len(chars))]
+    random.shuffle(chars)
+    return "".join(chars)
+
+print(make_password())
+```
+
+**Tip:** for real passwords, use the `secrets` module (`secrets.choice`) instead of `random` — it is designed to be unpredictable.
+:::

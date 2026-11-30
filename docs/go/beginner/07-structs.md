@@ -141,3 +141,83 @@ Only **exported** (capitalised) fields are encoded to JSON. A field named `name`
 1. Create a `Book` struct (Title, Author, Year, Pages) and a slice of 3 books. Print the oldest one.
 2. Write `NewRectangle(w, h float64) Rectangle` and functions `area(r Rectangle)` and `perimeter(r Rectangle)`.
 3. Convert a slice of `Book` to JSON and print it with `json.MarshalIndent`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import "fmt"
+
+type Book struct {
+    Title  string
+    Author string
+    Year   int
+    Pages  int
+}
+
+func main() {
+    books := []Book{
+        {Title: "The Go Programming Language", Author: "Donovan & Kernighan", Year: 2015, Pages: 380},
+        {Title: "Clean Code", Author: "Robert C. Martin", Year: 2008, Pages: 464},
+        {Title: "The Pragmatic Programmer", Author: "Hunt & Thomas", Year: 1999, Pages: 352},
+    }
+
+    oldest := books[0]
+    for _, b := range books[1:] {
+        if b.Year < oldest.Year {
+            oldest = b
+        }
+    }
+    fmt.Printf("Oldest: %s (%d)\n", oldest.Title, oldest.Year)
+}
+```
+:::
+
+::: details Solution 2
+```go
+type Rectangle struct {
+    Width, Height float64
+}
+
+func NewRectangle(w, h float64) Rectangle {
+    return Rectangle{Width: w, Height: h}
+}
+
+func area(r Rectangle) float64      { return r.Width * r.Height }
+func perimeter(r Rectangle) float64 { return 2 * (r.Width + r.Height) }
+```
+:::
+
+::: details Solution 3
+```go
+package main
+
+import (
+    "encoding/json"
+    "fmt"
+)
+
+type Book struct {
+    Title  string `json:"title"`
+    Author string `json:"author"`
+    Year   int    `json:"year"`
+}
+
+func main() {
+    books := []Book{
+        {"Clean Code", "Robert C. Martin", 2008},
+        {"The Pragmatic Programmer", "Hunt & Thomas", 1999},
+    }
+    data, err := json.MarshalIndent(books, "", "  ")
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Println(string(data))
+}
+```
+:::

@@ -30,6 +30,7 @@ go mod init todo-api
 
 The handlers depend on a `Store` **interface**, so we could later swap the in-memory store for PostgreSQL without touching the HTTP code.
 
+<!-- check: file=store.go -->
 ```go
 package main
 
@@ -131,6 +132,7 @@ A pointer lets us tell the difference between "field not sent" (`nil`) and "set 
 
 ## handlers.go — the HTTP layer
 
+<!-- check: file=handlers.go -->
 ```go
 package main
 
@@ -255,6 +257,7 @@ func writeError(w http.ResponseWriter, status int, msg string) {
 
 ## main.go — wiring and graceful shutdown
 
+<!-- check: file=main.go -->
 ```go
 package main
 
@@ -320,6 +323,7 @@ curl localhost:8080/todos/1                   # {"error":"todo not found"}
 
 ## handlers_test.go — testing the whole API
 
+<!-- check: file=handlers_test.go -->
 ```go
 package main
 

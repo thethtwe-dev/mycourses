@@ -95,3 +95,58 @@ match point:
 1. Ask for a number and print whether it is positive, negative, or zero, and whether it is even or odd.
 2. Ask for a year and print whether it is a **leap year**. (Divisible by 4, except years divisible by 100 — unless also divisible by 400.)
 3. Build a tiny calculator: ask for two numbers and an operator (`+ - * /`) and use `match` to print the result. Handle division by zero with an `if`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+n = int(input("Number: "))
+
+if n > 0:
+    print("positive")
+elif n < 0:
+    print("negative")
+else:
+    print("zero")
+
+print("even" if n % 2 == 0 else "odd")
+```
+:::
+
+::: details Solution 2
+```python
+year = 2024
+
+if (year % 4 == 0 and year % 100 != 0) or year % 400 == 0:
+    print(f"{year} is a leap year")
+else:
+    print(f"{year} is not a leap year")
+
+# 2024 → leap, 1900 → not leap, 2000 → leap
+```
+:::
+
+::: details Solution 3
+```python
+a = float(input("First number: "))
+op = "+"   # try input("Operator (+ - * /): ")
+b = float(input("Second number: "))
+
+match op:
+    case "+":
+        print(a + b)
+    case "-":
+        print(a - b)
+    case "*":
+        print(a * b)
+    case "/":
+        if b == 0:
+            print("Cannot divide by zero")
+        else:
+            print(a / b)
+    case _:
+        print("Unknown operator")
+```
+:::

@@ -199,3 +199,132 @@ func main() {
 1. Create a `Money` type with amount and currency. Support `+` (only for the same currency), `==`, `<` and a nice `str()`. In Go, write `Add`, `Equal`, `Less` and `String`.
 2. Create a `Matrix` type in Python that supports `m[i][j]`, `+` and `*` (matrix multiplication with `__matmul__` for `@`).
 3. Create a `Deck` of cards that supports `len(deck)`, `deck[0]`, `random.choice(deck)` and `for card in deck`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1
+::: code-group
+```python [Python]
+from functools import total_ordering
+
+@total_ordering
+class Money:
+    def __init__(self, amount: int, currency: str):
+        self.amount, self.currency = amount, currency
+
+    def _check(self, other):
+        if not isinstance(other, Money) or other.currency != self.currency:
+            raise ValueError("Currencies must match")
+
+    def __add__(self, other):
+        self._check(other)
+        return Money(self.amount + other.amount, self.currency)
+
+    def __eq__(self, other):
+        return isinstance(other, Money) and (self.amount, self.currency) == (other.amount, other.currency)
+
+    def __hash__(self):
+        return hash((self.amount, self.currency))
+
+    def __lt__(self, other):
+        self._check(other)
+        return self.amount < other.amount
+
+    def __str__(self):
+        return f"{self.amount:,} {self.currency}"
+
+a, b = Money(1500, "MMK"), Money(2500, "MMK")
+assert str(a + b) == "4,000 MMK" and a < b and a == Money(1500, "MMK")
+```
+
+```go [Go]
+type Money struct {
+    Amount   int64
+    Currency string
+}
+
+func (m Money) Add(o Money) (Money, error) {
+    if m.Currency != o.Currency {
+        return Money{}, errors.New("currencies must match")
+    }
+    return Money{m.Amount + o.Amount, m.Currency}, nil
+}
+
+func (m Money) Equal(o Money) bool { return m == o }
+func (m Money) Less(o Money) bool  { return m.Currency == o.Currency && m.Amount < o.Amount }
+func (m Money) String() string     { return fmt.Sprintf("%d %s", m.Amount, m.Currency) }
+```
+:::
+::::
+
+::: details Solution 2
+```python
+class Matrix:
+    def __init__(self, rows):
+        self.rows = [list(r) for r in rows]
+
+    @property
+    def shape(self):
+        return len(self.rows), len(self.rows[0])
+
+    def __getitem__(self, i):            # m[i] returns a row, so m[i][j] works
+        return self.rows[i]
+
+    def __add__(self, other):
+        if self.shape != other.shape:
+            raise ValueError("Shapes must match")
+        return Matrix([[a + b for a, b in zip(r1, r2)] for r1, r2 in zip(self.rows, other.rows)])
+
+    def __matmul__(self, other):         # m1 @ m2
+        n, m = self.shape
+        m2, p = other.shape
+        if m != m2:
+            raise ValueError("Inner dimensions must match")
+        cols = list(zip(*other.rows))
+        return Matrix([[sum(a * b for a, b in zip(row, col)) for col in cols] for row in self.rows])
+
+    def __eq__(self, other):
+        return isinstance(other, Matrix) and self.rows == other.rows
+
+    def __repr__(self):
+        return f"Matrix({self.rows})"
+
+A = Matrix([[1, 2], [3, 4]])
+B = Matrix([[5, 6], [7, 8]])
+assert A[1][0] == 3
+assert A + B == Matrix([[6, 8], [10, 12]])
+assert A @ B == Matrix([[19, 22], [43, 50]])
+```
+:::
+
+::: details Solution 3
+```python
+import random
+from collections import namedtuple
+
+Card = namedtuple("Card", ["rank", "suit"])
+
+class Deck:
+    ranks = [str(n) for n in range(2, 11)] + list("JQKA")
+    suits = "♠ ♥ ♦ ♣".split()
+
+    def __init__(self):
+        self._cards = [Card(r, s) for s in self.suits for r in self.ranks]
+
+    def __len__(self):
+        return len(self._cards)
+
+    def __getitem__(self, position):   # enables indexing, slicing, for-loops and random.choice
+        return self._cards[position]
+
+deck = Deck()
+assert len(deck) == 52
+assert deck[0] == Card("2", "♠")
+assert random.choice(deck) in list(deck)
+print(deck[:3])
+```
+
+Implementing just `__len__` and `__getitem__` makes `Deck` behave like a built-in sequence — that's the power of Python's special methods.
+:::

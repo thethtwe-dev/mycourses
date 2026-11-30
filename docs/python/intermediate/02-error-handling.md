@@ -131,3 +131,72 @@ Both are fine. EAFP is useful when checking first is expensive or racy (e.g. fil
 1. Write `get_int(prompt)` that keeps asking until the user enters a valid integer.
 2. Write a function that reads a number from a file and handles `FileNotFoundError` and `ValueError` with friendly messages.
 3. Create a `BankAccount` flow with a custom `InsufficientFundsError` and a `NegativeAmountError`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+def get_int(prompt):
+    while True:
+        text = input(prompt)
+        try:
+            return int(text)
+        except ValueError:
+            print(f"'{text}' is not a whole number, try again.")
+
+age = get_int("Age: ")
+```
+:::
+
+::: details Solution 2
+```python
+def read_number(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return float(f.read().strip())
+    except FileNotFoundError:
+        print(f"Can't find the file '{path}'.")
+    except ValueError:
+        print(f"The file '{path}' doesn't contain a number.")
+    return None
+
+print(read_number("missing.txt"))   # Can't find the file 'missing.txt'. → None
+```
+:::
+
+::: details Solution 3
+```python
+class InsufficientFundsError(Exception):
+    pass
+
+class NegativeAmountError(Exception):
+    pass
+
+class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        if amount <= 0:
+            raise NegativeAmountError("Deposit must be positive")
+        self.balance += amount
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            raise NegativeAmountError("Withdrawal must be positive")
+        if amount > self.balance:
+            raise InsufficientFundsError(f"Balance is {self.balance}, can't withdraw {amount}")
+        self.balance -= amount
+
+acc = BankAccount("Su", 100)
+for action, amount in [("withdraw", 500), ("deposit", -5), ("withdraw", 30)]:
+    try:
+        getattr(acc, action)(amount)
+        print(f"{action} {amount}: ok, balance {acc.balance}")
+    except (InsufficientFundsError, NegativeAmountError) as e:
+        print(f"{action} {amount}: {e}")
+```
+:::

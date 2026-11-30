@@ -153,3 +153,79 @@ def next_step(status: Status) -> str:
 1. Model a library with `@dataclass` classes `Book` and `Member`, and a `BookStatus` enum (`AVAILABLE`, `BORROWED`, `LOST`).
 2. Make a frozen `Money` dataclass with `amount` and `currency`, and an `add` method that refuses to add different currencies.
 3. Convert a list of `Product` dataclasses to JSON using `asdict` and `json.dumps`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+from dataclasses import dataclass, field
+from enum import Enum, auto
+
+class BookStatus(Enum):
+    AVAILABLE = auto()
+    BORROWED = auto()
+    LOST = auto()
+
+@dataclass
+class Book:
+    title: str
+    author: str
+    status: BookStatus = BookStatus.AVAILABLE
+
+@dataclass
+class Member:
+    name: str
+    books: list[Book] = field(default_factory=list)
+
+    def borrow(self, book: Book) -> None:
+        if book.status is not BookStatus.AVAILABLE:
+            raise ValueError(f"'{book.title}' is {book.status.name.lower()}")
+        book.status = BookStatus.BORROWED
+        self.books.append(book)
+
+b = Book("Clean Code", "Robert C. Martin")
+m = Member("Su")
+m.borrow(b)
+print(b.status)   # BookStatus.BORROWED
+```
+:::
+
+::: details Solution 2
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Money:
+    amount: int        # store the smallest unit (e.g. kyat, cents) as int
+    currency: str
+
+    def add(self, other: "Money") -> "Money":
+        if other.currency != self.currency:
+            raise ValueError(f"Can't add {other.currency} to {self.currency}")
+        return Money(self.amount + other.amount, self.currency)   # new object
+
+print(Money(1000, "MMK").add(Money(500, "MMK")))   # Money(amount=1500, currency='MMK')
+try:
+    Money(10, "USD").add(Money(10, "MMK"))
+except ValueError as e:
+    print(e)
+```
+:::
+
+::: details Solution 3
+```python
+import json
+from dataclasses import dataclass, asdict
+
+@dataclass
+class Product:
+    name: str
+    price: float
+    quantity: int = 0
+
+products = [Product("Tea", 1500, 3), Product("Coffee", 3000)]
+print(json.dumps([asdict(p) for p in products], indent=2))
+```
+:::

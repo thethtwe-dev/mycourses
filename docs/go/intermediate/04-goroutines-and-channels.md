@@ -161,3 +161,121 @@ ch <- 1   // nobody is receiving!
 1. Start 5 goroutines that each sleep for a random time and then print their ID. Wait for all of them.
 2. Write a pipeline: `generate(n)` → `square(in)` → print. Each stage is a goroutine connected by channels.
 3. Download (or simulate downloading) 10 URLs concurrently and collect `(url, size)` results through a channel.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import (
+    "fmt"
+    "math/rand/v2"
+    "sync"
+    "time"
+)
+
+func main() {
+    var wg sync.WaitGroup
+    for id := 1; id <= 5; id++ {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            time.Sleep(time.Duration(rand.IntN(500)) * time.Millisecond)
+            fmt.Println("goroutine", id, "done")
+        }()
+    }
+    wg.Wait()
+    fmt.Println("all finished") // order of the lines above changes every run
+}
+```
+:::
+
+::: details Solution 2
+```go
+package main
+
+import "fmt"
+
+func generate(n int) <-chan int {
+    out := make(chan int)
+    go func() {
+        defer close(out)
+        for i := 1; i <= n; i++ {
+            out <- i
+        }
+    }()
+    return out
+}
+
+func square(in <-chan int) <-chan int {
+    out := make(chan int)
+    go func() {
+        defer close(out)
+        for v := range in {
+            out <- v * v
+        }
+    }()
+    return out
+}
+
+func main() {
+    for v := range square(generate(5)) {
+        fmt.Println(v) // 1 4 9 16 25
+    }
+}
+```
+:::
+
+::: details Solution 3
+```go
+package main
+
+import (
+    "fmt"
+    "math/rand/v2"
+    "sync"
+    "time"
+)
+
+type result struct {
+    URL  string
+    Size int
+}
+
+func download(url string) int { // simulated
+    time.Sleep(time.Duration(rand.IntN(300)) * time.Millisecond)
+    return rand.IntN(100_000)
+}
+
+func main() {
+    urls := make([]string, 10)
+    for i := range urls {
+        urls[i] = fmt.Sprintf("https://example.com/page/%d", i+1)
+    }
+
+    results := make(chan result)
+    var wg sync.WaitGroup
+    for _, u := range urls {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            results <- result{u, download(u)}
+        }()
+    }
+    go func() {
+        wg.Wait()
+        close(results)
+    }()
+
+    total := 0
+    for r := range results {
+        fmt.Printf("%-30s %6d bytes\n", r.URL, r.Size)
+        total += r.Size
+    }
+    fmt.Println("total:", total)
+}
+```
+:::

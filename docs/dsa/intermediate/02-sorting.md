@@ -277,3 +277,211 @@ slices.SortFunc(students, func(a, b Student) int {
 3. **Merge intervals:** given `[[1,3],[2,6],[8,10]]`, merge overlapping ones → `[[1,6],[8,10]]`. (Sort first!)
 4. **Kth largest element:** find it in O(n) average time using quick sort's `partition` (Quickselect).
 5. Count the number of **inversions** (pairs `i < j` with `a[i] > a[j]`) in O(n log n) by modifying merge sort.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1 — Selection sort
+::: code-group
+```python [Python]
+def selection_sort(arr):
+    for i in range(len(arr)):
+        smallest = i
+        for j in range(i + 1, len(arr)):
+            if arr[j] < arr[smallest]:
+                smallest = j
+        arr[i], arr[smallest] = arr[smallest], arr[i]
+    return arr
+
+assert selection_sort([64, 25, 12, 22, 11]) == [11, 12, 22, 25, 64]
+```
+
+```go [Go]
+func selectionSort(arr []int) {
+    for i := range arr {
+        smallest := i
+        for j := i + 1; j < len(arr); j++ {
+            if arr[j] < arr[smallest] {
+                smallest = j
+            }
+        }
+        arr[i], arr[smallest] = arr[smallest], arr[i]
+    }
+}
+```
+:::
+Always O(n²) comparisons, but only O(n) swaps.
+::::
+
+:::: details Solution 2 — Sort colours (Dutch National Flag)
+::: code-group
+```python [Python]
+def sort_colors(nums):
+    low, mid, high = 0, 0, len(nums) - 1
+    # [0, low) = 0s, [low, mid) = 1s, (high, end] = 2s
+    while mid <= high:
+        if nums[mid] == 0:
+            nums[low], nums[mid] = nums[mid], nums[low]
+            low += 1
+            mid += 1
+        elif nums[mid] == 1:
+            mid += 1
+        else:
+            nums[mid], nums[high] = nums[high], nums[mid]
+            high -= 1                     # don't move mid: the swapped-in value is unchecked
+
+a = [2, 0, 2, 1, 1, 0]
+sort_colors(a)
+assert a == [0, 0, 1, 1, 2, 2]
+```
+
+```go [Go]
+func sortColors(nums []int) {
+    low, mid, high := 0, 0, len(nums)-1
+    for mid <= high {
+        switch nums[mid] {
+        case 0:
+            nums[low], nums[mid] = nums[mid], nums[low]
+            low++
+            mid++
+        case 1:
+            mid++
+        default:
+            nums[mid], nums[high] = nums[high], nums[mid]
+            high--
+        }
+    }
+}
+```
+:::
+::::
+
+:::: details Solution 3 — Merge intervals
+::: code-group
+```python [Python]
+def merge_intervals(intervals):
+    intervals.sort(key=lambda iv: iv[0])
+    merged = []
+    for start, end in intervals:
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)   # overlap → extend
+        else:
+            merged.append([start, end])
+    return merged
+
+assert merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]]) == [[1, 6], [8, 10], [15, 18]]
+assert merge_intervals([[1, 4], [4, 5]]) == [[1, 5]]
+```
+
+```go [Go]
+func mergeIntervals(ivs [][2]int) [][2]int {
+    slices.SortFunc(ivs, func(a, b [2]int) int { return a[0] - b[0] })
+    var merged [][2]int
+    for _, iv := range ivs {
+        if n := len(merged); n > 0 && iv[0] <= merged[n-1][1] {
+            merged[n-1][1] = max(merged[n-1][1], iv[1])
+        } else {
+            merged = append(merged, iv)
+        }
+    }
+    return merged
+}
+```
+:::
+O(n log n) for the sort; the merge pass is O(n).
+::::
+
+:::: details Solution 4 — Kth largest (Quickselect)
+::: code-group
+```python [Python]
+import random
+
+def kth_largest(nums, k):
+    target = len(nums) - k               # index it would have in sorted order
+    lo, hi = 0, len(nums) - 1
+    while True:
+        p = partition(nums, lo, hi)      # partition() from the lesson
+        if p == target:
+            return nums[p]
+        if p < target:
+            lo = p + 1                   # only search ONE side
+        else:
+            hi = p - 1
+
+assert kth_largest([3, 2, 1, 5, 6, 4], 2) == 5
+assert kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4) == 4
+```
+
+```go [Go]
+func kthLargest(nums []int, k int) int {
+    target := len(nums) - k
+    lo, hi := 0, len(nums)-1
+    for {
+        p := partition(nums, lo, hi)
+        switch {
+        case p == target:
+            return nums[p]
+        case p < target:
+            lo = p + 1
+        default:
+            hi = p - 1
+        }
+    }
+}
+```
+:::
+Unlike quick sort, we recurse into only one side: n + n/2 + n/4 + … ≈ 2n → **O(n) average**.
+::::
+
+:::: details Solution 5 — Count inversions
+::: code-group
+```python [Python]
+def count_inversions(arr):
+    def sort(a):
+        if len(a) <= 1:
+            return a, 0
+        mid = len(a) // 2
+        left, x = sort(a[:mid])
+        right, y = sort(a[mid:])
+        merged, i, j, inv = [], 0, 0, x + y
+        while i < len(left) and j < len(right):
+            if left[i] <= right[j]:
+                merged.append(left[i]); i += 1
+            else:
+                merged.append(right[j]); j += 1
+                inv += len(left) - i     # right[j] is smaller than ALL remaining left items
+        merged += left[i:] + right[j:]
+        return merged, inv
+    return sort(arr)[1]
+
+assert count_inversions([2, 4, 1, 3, 5]) == 3   # (2,1) (4,1) (4,3)
+assert count_inversions([5, 4, 3, 2, 1]) == 10
+```
+
+```go [Go]
+func countInversions(a []int) ([]int, int) {
+    if len(a) <= 1 {
+        return a, 0
+    }
+    mid := len(a) / 2
+    left, x := countInversions(a[:mid])
+    right, y := countInversions(a[mid:])
+    merged := make([]int, 0, len(a))
+    inv, i, j := x+y, 0, 0
+    for i < len(left) && j < len(right) {
+        if left[i] <= right[j] {
+            merged = append(merged, left[i])
+            i++
+        } else {
+            merged = append(merged, right[j])
+            j++
+            inv += len(left) - i
+        }
+    }
+    merged = append(merged, left[i:]...)
+    return append(merged, right[j:]...), inv
+}
+```
+:::
+::::

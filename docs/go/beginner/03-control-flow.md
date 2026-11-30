@@ -144,3 +144,107 @@ default:
 2. Print a multiplication table from 1×1 to 9×9.
 3. Write a number-guessing game using `math/rand` (`rand.IntN(100) + 1` from `math/rand/v2`) and `fmt.Scan(&guess)` to read input.
 4. Use a `switch` with no value to classify a BMI number into Underweight, Normal, Overweight, or Obese.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import "fmt"
+
+func main() {
+    for i := 1; i <= 100; i++ {
+        switch {
+        case i%15 == 0:
+            fmt.Println("FizzBuzz")
+        case i%3 == 0:
+            fmt.Println("Fizz")
+        case i%5 == 0:
+            fmt.Println("Buzz")
+        default:
+            fmt.Println(i)
+        }
+    }
+}
+```
+:::
+
+::: details Solution 2
+```go
+package main
+
+import "fmt"
+
+func main() {
+    for i := 1; i <= 9; i++ {
+        for j := 1; j <= 9; j++ {
+            fmt.Printf("%3d", i*j)
+        }
+        fmt.Println()
+    }
+}
+```
+:::
+
+::: details Solution 3
+```go
+package main
+
+import (
+    "fmt"
+    "math/rand/v2"
+)
+
+func main() {
+    secret := rand.IntN(100) + 1
+    tries := 0
+    for {
+        var guess int
+        fmt.Print("Guess (1-100): ")
+        if _, err := fmt.Scan(&guess); err != nil {
+            fmt.Println("Please enter a number")
+            continue
+        }
+        tries++
+        if guess < secret {
+            fmt.Println("Too low")
+        } else if guess > secret {
+            fmt.Println("Too high")
+        } else {
+            fmt.Printf("Correct! %d tries.\n", tries)
+            return
+        }
+    }
+}
+```
+:::
+
+::: details Solution 4
+```go
+package main
+
+import "fmt"
+
+func classifyBMI(bmi float64) string {
+    switch {
+    case bmi < 18.5:
+        return "Underweight"
+    case bmi < 25:
+        return "Normal"
+    case bmi < 30:
+        return "Overweight"
+    default:
+        return "Obese"
+    }
+}
+
+func main() {
+    weight, height := 68.0, 1.72 // kg, m
+    bmi := weight / (height * height)
+    fmt.Printf("BMI %.1f → %s\n", bmi, classifyBMI(bmi)) // BMI 23.0 → Normal
+}
+```
+:::

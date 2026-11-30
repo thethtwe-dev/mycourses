@@ -150,3 +150,66 @@ with suppress(FileNotFoundError):
 1. Write a `Range` class that behaves like `range(start, stop, step)` using `__iter__` with `yield`.
 2. Write a context manager `temporary_file(content)` that creates a file, yields its path, and deletes it afterwards.
 3. Use `itertools.combinations` to find all pairs in a list whose sum equals a target.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+class Range:
+    def __init__(self, start, stop=None, step=1):
+        if stop is None:                 # Range(5) means Range(0, 5)
+            start, stop = 0, start
+        if step == 0:
+            raise ValueError("step must not be zero")
+        self.start, self.stop, self.step = start, stop, step
+
+    def __iter__(self):
+        n = self.start
+        while (n < self.stop) if self.step > 0 else (n > self.stop):
+            yield n
+            n += self.step
+
+print(list(Range(5)))          # [0, 1, 2, 3, 4]
+print(list(Range(2, 10, 3)))   # [2, 5, 8]
+print(list(Range(5, 0, -2)))   # [5, 3, 1]
+```
+:::
+
+::: details Solution 2
+```python
+import os
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
+@contextmanager
+def temporary_file(content):
+    fd, name = tempfile.mkstemp(suffix=".txt")
+    os.close(fd)
+    path = Path(name)
+    path.write_text(content, encoding="utf-8")
+    try:
+        yield path
+    finally:
+        path.unlink(missing_ok=True)   # always clean up
+
+with temporary_file("hello") as p:
+    print(p.read_text())   # hello
+print(p.exists())          # False
+```
+:::
+
+::: details Solution 3
+```python
+from itertools import combinations
+
+def pairs_with_sum(nums, target):
+    return [(a, b) for a, b in combinations(nums, 2) if a + b == target]
+
+print(pairs_with_sum([1, 5, 3, 7, 4, 2], 8))   # [(1, 7), (5, 3)]
+```
+
+This checks every pair, so it's O(n²). The DSA course shows an O(n) solution with a hash set.
+:::

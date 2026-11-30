@@ -153,3 +153,120 @@ func helper()          {}               // unexported: only this package
 2. Write `stats(nums ...float64) (min, max, avg float64)`.
 3. Write `parseAge(s string) (int, error)` that returns an error if the age is not a number or is negative.
 4. Write a `makeMultiplier(factor int) func(int) int` closure.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import "fmt"
+
+func isPrime(n int) bool {
+    if n < 2 {
+        return false
+    }
+    for d := 2; d*d <= n; d++ {
+        if n%d == 0 {
+            return false
+        }
+    }
+    return true
+}
+
+func main() {
+    for n := 2; n < 100; n++ {
+        if isPrime(n) {
+            fmt.Print(n, " ")
+        }
+    }
+    fmt.Println()
+}
+```
+:::
+
+::: details Solution 2
+```go
+package main
+
+import "fmt"
+
+func stats(nums ...float64) (min, max, avg float64) {
+    if len(nums) == 0 {
+        return 0, 0, 0
+    }
+    min, max = nums[0], nums[0]
+    sum := 0.0
+    for _, n := range nums {
+        if n < min {
+            min = n
+        }
+        if n > max {
+            max = n
+        }
+        sum += n
+    }
+    return min, max, sum / float64(len(nums))
+}
+
+func main() {
+    fmt.Println(stats(4, 8, 15, 16, 23, 42)) // 4 42 18
+}
+```
+:::
+
+::: details Solution 3
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+    "strconv"
+)
+
+func parseAge(s string) (int, error) {
+    age, err := strconv.Atoi(s)
+    if err != nil {
+        return 0, fmt.Errorf("age %q is not a number", s)
+    }
+    if age < 0 {
+        return 0, errors.New("age cannot be negative")
+    }
+    return age, nil
+}
+
+func main() {
+    for _, input := range []string{"25", "abc", "-3"} {
+        age, err := parseAge(input)
+        if err != nil {
+            fmt.Println("error:", err)
+            continue
+        }
+        fmt.Println("age:", age)
+    }
+}
+```
+:::
+
+::: details Solution 4
+```go
+package main
+
+import "fmt"
+
+func makeMultiplier(factor int) func(int) int {
+    return func(x int) int {
+        return x * factor
+    }
+}
+
+func main() {
+    double := makeMultiplier(2)
+    triple := makeMultiplier(3)
+    fmt.Println(double(10), triple(10)) // 20 30
+}
+```
+:::

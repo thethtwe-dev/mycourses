@@ -118,3 +118,42 @@ print(first, rest)   # 1 [2, 3, 4]
 1. Ask the user to enter 5 numbers, store them in a list, then print the largest, smallest and average.
 2. Remove duplicates from `[3, 1, 3, 2, 1]` while keeping the original order.
 3. Write a function-free program that rotates a list by `k` positions: `[1,2,3,4,5]`, `k=2` → `[4,5,1,2,3]`. (Hint: slicing.)
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+numbers = []
+for i in range(5):
+    numbers.append(float(input(f"Number {i + 1}: ")))
+
+print("Largest:", max(numbers))
+print("Smallest:", min(numbers))
+print("Average:", sum(numbers) / len(numbers))
+```
+:::
+
+::: details Solution 2
+```python
+items = [3, 1, 3, 2, 1]
+unique = []
+for x in items:
+    if x not in unique:
+        unique.append(x)
+print(unique)   # [3, 1, 2]
+```
+
+`set(items)` also removes duplicates, but doesn't keep the order. A neat order-keeping trick is `list(dict.fromkeys(items))`.
+:::
+
+::: details Solution 3
+```python
+nums = [1, 2, 3, 4, 5]
+k = 2
+k = k % len(nums)            # handles k bigger than the list
+rotated = nums[-k:] + nums[:-k]
+print(rotated)               # [4, 5, 1, 2, 3]
+```
+:::

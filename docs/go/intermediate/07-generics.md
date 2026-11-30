@@ -175,3 +175,83 @@ maps.Keys(m)
 1. Write `Min[T cmp.Ordered](items []T) (T, error)` that returns an error for an empty slice.
 2. Write a generic `Queue[T]` with `Enqueue`, `Dequeue` and `Len`.
 3. Write `GroupBy[T any, K comparable](items []T, key func(T) K) map[K][]T` and use it to group words by length.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import (
+    "cmp"
+    "errors"
+    "fmt"
+)
+
+func Min[T cmp.Ordered](items []T) (T, error) {
+    var zero T
+    if len(items) == 0 {
+        return zero, errors.New("empty slice")
+    }
+    m := items[0]
+    for _, v := range items[1:] {
+        if v < m {
+            m = v
+        }
+    }
+    return m, nil
+}
+
+func main() {
+    fmt.Println(Min([]int{4, 2, 8}))          // 2 <nil>
+    fmt.Println(Min([]string{"go", "c", "py"})) // c <nil>
+    fmt.Println(Min([]float64{}))             // 0 empty slice
+}
+```
+:::
+
+::: details Solution 2
+```go
+type Queue[T any] struct {
+    items []T
+}
+
+func (q *Queue[T]) Enqueue(v T) { q.items = append(q.items, v) }
+func (q *Queue[T]) Len() int    { return len(q.items) }
+
+func (q *Queue[T]) Dequeue() (T, bool) {
+    var zero T
+    if len(q.items) == 0 {
+        return zero, false
+    }
+    v := q.items[0]
+    q.items = q.items[1:]
+    return v, true
+}
+```
+:::
+
+::: details Solution 3
+```go
+package main
+
+import "fmt"
+
+func GroupBy[T any, K comparable](items []T, key func(T) K) map[K][]T {
+    groups := make(map[K][]T)
+    for _, item := range items {
+        k := key(item)
+        groups[k] = append(groups[k], item)
+    }
+    return groups
+}
+
+func main() {
+    words := []string{"go", "is", "fun", "and", "fast", "code"}
+    byLen := GroupBy(words, func(w string) int { return len(w) })
+    fmt.Println(byLen) // map[2:[go is] 3:[fun and] 4:[fast code]]
+}
+```
+:::

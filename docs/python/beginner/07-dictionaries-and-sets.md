@@ -130,3 +130,58 @@ print(a ^ b)   # {1, 2, 5}        in one but not both
 1. Count how many times each word appears in a sentence and print the 3 most common words.
 2. Build a phone book: let the user add names and numbers, look up a name, and quit with `q`.
 3. Given two lists of student names (Math club and Art club), print who is in both, who is only in Math, and everyone in total.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+sentence = "the cat and the dog and the bird"
+counts = {}
+for word in sentence.lower().split():
+    counts[word] = counts.get(word, 0) + 1
+
+top3 = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)[:3]
+for word, n in top3:
+    print(word, n)
+# the 3
+# and 2
+# cat 1
+
+# with the standard library:
+from collections import Counter
+print(Counter(sentence.split()).most_common(3))
+```
+:::
+
+::: details Solution 2
+```python
+phone_book = {}
+
+while True:
+    command = input("(a)dd, (l)ookup, (q)uit: ").lower()
+    if command == "q":
+        break
+    elif command == "a":
+        name = input("Name: ")
+        phone_book[name] = input("Number: ")
+    elif command == "l":
+        name = input("Name: ")
+        print(phone_book.get(name, "Not found"))
+    else:
+        print("Unknown command")
+```
+:::
+
+::: details Solution 3
+```python
+math_club = ["Aung", "Su", "Kyaw", "Hla"]
+art_club = ["Su", "Mya", "Hla"]
+
+math, art = set(math_club), set(art_club)
+print("Both:", math & art)        # {'Su', 'Hla'}
+print("Only math:", math - art)   # {'Aung', 'Kyaw'}
+print("Everyone:", math | art)
+```
+:::

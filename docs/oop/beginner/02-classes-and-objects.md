@@ -192,3 +192,93 @@ fmt.Println(Student{Name: "Su", Grade: 11})   // Student(Su, grade 11)
 1. Create a `Book` type with `title`, `author`, `pages` and a `current_page`. Add `read(pages)` that never goes past the last page, and `progress()` that returns a percentage.
 2. Create a `Product` type and an alternative constructor that builds a product from a dict/map like `{"name": "Tea", "price": 1500}`.
 3. Keep count of how many `Product` objects have been created.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1
+::: code-group
+```python [Python]
+class Book:
+    def __init__(self, title, author, pages):
+        self.title = title
+        self.author = author
+        self.pages = pages
+        self.current_page = 0
+
+    def read(self, pages):
+        self.current_page = min(self.pages, self.current_page + pages)
+
+    def progress(self):
+        return round(self.current_page / self.pages * 100, 1)
+
+b = Book("Clean Code", "Robert C. Martin", 400)
+b.read(100)
+assert b.progress() == 25.0
+b.read(1000)                 # can't go past the last page
+assert b.current_page == 400 and b.progress() == 100.0
+```
+
+```go [Go]
+type Book struct {
+    Title, Author string
+    Pages         int
+    CurrentPage   int
+}
+
+func (b *Book) Read(pages int) {
+    b.CurrentPage = min(b.Pages, b.CurrentPage+pages)
+}
+
+func (b *Book) Progress() float64 {
+    return float64(b.CurrentPage) / float64(b.Pages) * 100
+}
+```
+:::
+::::
+
+:::: details Solutions 2 & 3
+::: code-group
+```python [Python]
+class Product:
+    count = 0                         # class attribute shared by all products
+
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+        Product.count += 1
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(data["name"], data["price"])
+
+tea = Product.from_dict({"name": "Tea", "price": 1500})
+coffee = Product("Coffee", 3000)
+assert tea.name == "Tea" and Product.count == 2
+```
+
+```go [Go]
+type Product struct {
+    Name  string
+    Price float64
+}
+
+var productCount int
+
+func NewProduct(name string, price float64) *Product {
+    productCount++
+    return &Product{Name: name, Price: price}
+}
+
+func ProductFromMap(m map[string]any) (*Product, error) {
+    name, ok1 := m["name"].(string)
+    price, ok2 := m["price"].(float64)
+    if !ok1 || !ok2 {
+        return nil, errors.New("map needs a string name and a float64 price")
+    }
+    return NewProduct(name, price), nil
+}
+```
+:::
+::::

@@ -339,3 +339,200 @@ func isValidBST(n *TreeNode, low, high int) bool {
 3. **Kth smallest in a BST:** use in-order traversal and stop at the k-th node.
 4. **Diameter of a binary tree:** the longest path between any two nodes.
 5. **Serialize / deserialize:** convert a tree to a string and back.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1 — Path sum
+::: code-group
+```python [Python]
+def has_path_sum(node, target):
+    if node is None:
+        return False
+    if node.left is None and node.right is None:       # leaf
+        return node.val == target
+    remaining = target - node.val
+    return has_path_sum(node.left, remaining) or has_path_sum(node.right, remaining)
+
+assert has_path_sum(root, 8 + 3 + 6 + 7)       # 24
+assert not has_path_sum(root, 100)
+```
+
+```go [Go]
+func hasPathSum(n *TreeNode, target int) bool {
+    if n == nil {
+        return false
+    }
+    if n.Left == nil && n.Right == nil {
+        return n.Val == target
+    }
+    rest := target - n.Val
+    return hasPathSum(n.Left, rest) || hasPathSum(n.Right, rest)
+}
+```
+:::
+::::
+
+:::: details Solution 2 — Lowest common ancestor in a BST
+::: code-group
+```python [Python]
+def lca_bst(node, a, b):
+    while node:
+        if a < node.val and b < node.val:
+            node = node.left          # both are on the left
+        elif a > node.val and b > node.val:
+            node = node.right         # both are on the right
+        else:
+            return node               # they split here (or one of them IS this node)
+
+assert lca_bst(root, 4, 7).val == 6
+assert lca_bst(root, 1, 13).val == 8
+```
+
+```go [Go]
+func lcaBST(n *TreeNode, a, b int) *TreeNode {
+    for n != nil {
+        switch {
+        case a < n.Val && b < n.Val:
+            n = n.Left
+        case a > n.Val && b > n.Val:
+            n = n.Right
+        default:
+            return n
+        }
+    }
+    return nil
+}
+```
+:::
+O(height) — no need to search the whole tree.
+::::
+
+:::: details Solution 3 — Kth smallest in a BST
+::: code-group
+```python [Python]
+def kth_smallest(root, k):
+    stack, node = [], root
+    while stack or node:
+        while node:                   # go as far left as possible
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        k -= 1
+        if k == 0:
+            return node.val           # stop early — no need to visit everything
+        node = node.right
+
+assert kth_smallest(root, 1) == 1
+assert kth_smallest(root, 4) == 6
+```
+
+```go [Go]
+func kthSmallest(root *TreeNode, k int) int {
+    var stack []*TreeNode
+    n := root
+    for n != nil || len(stack) > 0 {
+        for n != nil {
+            stack = append(stack, n)
+            n = n.Left
+        }
+        n = stack[len(stack)-1]
+        stack = stack[:len(stack)-1]
+        k--
+        if k == 0 {
+            return n.Val
+        }
+        n = n.Right
+    }
+    return -1
+}
+```
+:::
+::::
+
+:::: details Solution 4 — Diameter of a binary tree
+::: code-group
+```python [Python]
+def diameter(root):
+    best = 0
+    def depth(node):                  # returns height in nodes
+        nonlocal best
+        if node is None:
+            return 0
+        left, right = depth(node.left), depth(node.right)
+        best = max(best, left + right)   # longest path THROUGH this node, in edges
+        return 1 + max(left, right)
+    depth(root)
+    return best
+
+assert diameter(root) == 6            # 4 → 6 → 3 → 8 → 10 → 14 → 13
+```
+
+```go [Go]
+func diameter(root *TreeNode) int {
+    best := 0
+    var depth func(*TreeNode) int
+    depth = func(n *TreeNode) int {
+        if n == nil {
+            return 0
+        }
+        l, r := depth(n.Left), depth(n.Right)
+        best = max(best, l+r)
+        return 1 + max(l, r)
+    }
+    depth(root)
+    return best
+}
+```
+:::
+::::
+
+:::: details Solution 5 — Serialize / deserialize
+::: code-group
+```python [Python]
+def serialize(node):
+    if node is None:
+        return "#"
+    return f"{node.val},{serialize(node.left)},{serialize(node.right)}"   # pre-order
+
+def deserialize(data):
+    values = iter(data.split(","))
+    def build():
+        v = next(values)
+        if v == "#":
+            return None
+        return TreeNode(int(v), build(), build())
+    return build()
+
+s = serialize(root)
+assert serialize(deserialize(s)) == s
+```
+
+```go [Go]
+func serialize(n *TreeNode) string {
+    if n == nil {
+        return "#"
+    }
+    return fmt.Sprintf("%d,%s,%s", n.Val, serialize(n.Left), serialize(n.Right))
+}
+
+func deserialize(data string) *TreeNode {
+    vals := strings.Split(data, ",")
+    i := 0
+    var build func() *TreeNode
+    build = func() *TreeNode {
+        v := vals[i]
+        i++
+        if v == "#" {
+            return nil
+        }
+        n, _ := strconv.Atoi(v)
+        return &TreeNode{Val: n, Left: build(), Right: build()}
+    }
+    return build()
+}
+```
+:::
+The `#` markers for empty children make the pre-order string unambiguous.
+::::

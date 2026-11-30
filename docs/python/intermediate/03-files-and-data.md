@@ -111,3 +111,74 @@ with open("scores.csv", newline="", encoding="utf-8") as f:
 1. Write a program that counts the lines, words and characters in a text file (like the `wc` command).
 2. Build a to-do list that is saved to `todos.json`, so the list is still there the next time the program runs.
 3. Read a CSV of students and scores, then write a new CSV that adds a `grade` column.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+from pathlib import Path
+
+def wc(path):
+    text = Path(path).read_text(encoding="utf-8")
+    return len(text.splitlines()), len(text.split()), len(text)
+
+Path("sample.txt").write_text("hello world\nsecond line here\n", encoding="utf-8")
+lines, words, chars = wc("sample.txt")
+print(f"{lines} lines, {words} words, {chars} characters")   # 2 lines, 5 words, 29 characters
+```
+:::
+
+::: details Solution 2
+```python
+import json
+from pathlib import Path
+
+TODO_FILE = Path("todos.json")
+
+def load():
+    if TODO_FILE.exists():
+        return json.loads(TODO_FILE.read_text(encoding="utf-8"))
+    return []
+
+def save(todos):
+    TODO_FILE.write_text(json.dumps(todos, indent=2, ensure_ascii=False), encoding="utf-8")
+
+todos = load()
+while True:
+    cmd = input("(a)dd, (l)ist, (q)uit: ")
+    if cmd == "q":
+        break
+    if cmd == "a":
+        todos.append(input("Task: "))
+        save(todos)
+    elif cmd == "l":
+        for i, t in enumerate(todos, 1):
+            print(f"{i}. {t}")
+```
+:::
+
+::: details Solution 3
+```python
+import csv
+
+# create a sample input file
+with open("students.csv", "w", newline="", encoding="utf-8") as f:
+    f.write("name,score\nAung,85\nSu,92\nKyaw,58\n")
+
+def grade(score):
+    return "A" if score >= 80 else "B" if score >= 65 else "C" if score >= 50 else "F"
+
+with open("students.csv", newline="", encoding="utf-8") as src, \
+     open("graded.csv", "w", newline="", encoding="utf-8") as dst:
+    reader = csv.DictReader(src)
+    writer = csv.DictWriter(dst, fieldnames=reader.fieldnames + ["grade"])
+    writer.writeheader()
+    for row in reader:
+        row["grade"] = grade(int(row["score"]))
+        writer.writerow(row)
+
+print(open("graded.csv", encoding="utf-8").read())
+```
+:::

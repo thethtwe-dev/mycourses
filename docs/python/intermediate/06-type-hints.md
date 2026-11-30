@@ -110,3 +110,64 @@ add("1", 2)   # mypy: Argument 1 to "add" has incompatible type "str"; expected 
 1. Add type hints to the functions you wrote in the Functions lesson, then run `mypy` on the file.
 2. Write `average(numbers: list[float]) -> float | None` that returns `None` for an empty list.
 3. Define a `Product` `TypedDict` and write `total_price(cart: list[Product]) -> float`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+def is_palindrome(text: str) -> bool:
+    cleaned = text.replace(" ", "").lower()
+    return cleaned == cleaned[::-1]
+
+def factorial(n: int) -> int:
+    result = 1
+    for i in range(2, n + 1):
+        result *= i
+    return result
+
+def stats(*numbers: float) -> tuple[int, float, float]:
+    count = len(numbers)
+    total = sum(numbers)
+    return count, total, total / count if count else 0.0
+```
+
+```bash
+pip install mypy
+mypy functions.py
+# Success: no issues found in 1 source file
+```
+:::
+
+::: details Solution 2
+```python
+def average(numbers: list[float]) -> float | None:
+    if not numbers:
+        return None
+    return sum(numbers) / len(numbers)
+
+print(average([1, 2, 3]))   # 2.0
+print(average([]))          # None
+```
+:::
+
+::: details Solution 3
+```python
+from typing import TypedDict
+
+class Product(TypedDict):
+    name: str
+    price: float
+    quantity: int
+
+def total_price(cart: list[Product]) -> float:
+    return sum(item["price"] * item["quantity"] for item in cart)
+
+cart: list[Product] = [
+    {"name": "Tea", "price": 1500, "quantity": 2},
+    {"name": "Cake", "price": 2500, "quantity": 1},
+]
+print(total_price(cart))   # 5500
+```
+:::

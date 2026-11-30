@@ -237,3 +237,126 @@ Any recursion can be rewritten as a loop (often with an explicit stack).
 3. Write `binary(n)` that returns the binary string of `n` (`binary(10)` → `"1010"`).
 4. **Tower of Hanoi:** print the moves to move `n` disks from peg A to peg C. How many moves for `n` disks?
 5. Generate all permutations of `"abc"` recursively.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solutions 1–3
+::: code-group
+```python [Python]
+def count_digits(n):
+    n = abs(n)
+    if n < 10:
+        return 1
+    return 1 + count_digits(n // 10)
+
+def is_palindrome_rec(s):
+    if len(s) <= 1:
+        return True
+    return s[0] == s[-1] and is_palindrome_rec(s[1:-1])
+
+def binary(n):
+    if n < 2:
+        return str(n)
+    return binary(n // 2) + str(n % 2)
+
+assert count_digits(4821) == 4 and count_digits(0) == 1
+assert is_palindrome_rec("racecar") and not is_palindrome_rec("abca")
+assert binary(10) == "1010" and binary(0) == "0"
+```
+
+```go [Go]
+func countDigits(n int) int {
+    if n < 0 {
+        n = -n
+    }
+    if n < 10 {
+        return 1
+    }
+    return 1 + countDigits(n/10)
+}
+
+func isPalindromeRec(s string) bool {
+    if len(s) <= 1 {
+        return true
+    }
+    return s[0] == s[len(s)-1] && isPalindromeRec(s[1:len(s)-1])
+}
+
+func binary(n int) string {
+    if n < 2 {
+        return strconv.Itoa(n)
+    }
+    return binary(n/2) + strconv.Itoa(n%2)
+}
+```
+:::
+::::
+
+:::: details Solution 4 — Tower of Hanoi
+::: code-group
+```python [Python]
+def hanoi(n, source="A", target="C", spare="B", moves=None):
+    if moves is None:
+        moves = []
+    if n == 0:
+        return moves
+    hanoi(n - 1, source, spare, target, moves)   # move n-1 disks out of the way
+    moves.append(f"disk {n}: {source} → {target}")  # move the biggest disk
+    hanoi(n - 1, spare, target, source, moves)   # put the n-1 disks on top of it
+    return moves
+
+for m in hanoi(3):
+    print(m)
+assert len(hanoi(10)) == 2 ** 10 - 1
+```
+
+```go [Go]
+func hanoi(n int, src, dst, spare string) {
+    if n == 0 {
+        return
+    }
+    hanoi(n-1, src, spare, dst)
+    fmt.Printf("disk %d: %s → %s\n", n, src, dst)
+    hanoi(n-1, spare, dst, src)
+}
+
+// hanoi(3, "A", "C", "B")
+```
+:::
+**2ⁿ − 1 moves.** `moves(n) = 2 × moves(n−1) + 1`, which doubles each time. 64 disks would take over 584 billion years at one move per second!
+::::
+
+:::: details Solution 5 — Permutations
+::: code-group
+```python [Python]
+def permutations(s):
+    if len(s) <= 1:
+        return [s]
+    result = []
+    for i, ch in enumerate(s):
+        for rest in permutations(s[:i] + s[i + 1:]):   # everything except ch
+            result.append(ch + rest)
+    return result
+
+assert permutations("abc") == ["abc", "acb", "bac", "bca", "cab", "cba"]
+```
+
+```go [Go]
+func permutations(s string) []string {
+    if len(s) <= 1 {
+        return []string{s}
+    }
+    var result []string
+    for i := range len(s) {
+        for _, rest := range permutations(s[:i] + s[i+1:]) {
+            result = append(result, string(s[i])+rest)
+        }
+    }
+    return result
+}
+```
+:::
+There are n! permutations, so this is O(n · n!) — fine for short strings only.
+::::

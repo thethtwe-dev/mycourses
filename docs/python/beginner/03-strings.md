@@ -95,3 +95,45 @@ print(r"C:\new\folder")   # raw string: backslashes are not special
 1. Ask for the user's full name and print it in uppercase, lowercase, and with the first and last name swapped.
 2. Check whether a word is a **palindrome** (reads the same backwards), e.g. `level`, `racecar`.
 3. Count how many vowels are in a sentence entered by the user.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+full_name = input("Full name: ").strip()   # e.g. "Aung Kyaw"
+print(full_name.upper())
+print(full_name.lower())
+
+parts = full_name.split()
+if len(parts) >= 2:
+    swapped = parts[-1] + " " + " ".join(parts[:-1])
+    print(swapped)                          # "Kyaw Aung"
+```
+:::
+
+::: details Solution 2
+```python
+word = "racecar"
+cleaned = word.lower()
+if cleaned == cleaned[::-1]:
+    print(f"{word} is a palindrome")
+else:
+    print(f"{word} is not a palindrome")
+```
+:::
+
+::: details Solution 3
+```python
+sentence = "Python is a fun language"
+count = 0
+for ch in sentence.lower():
+    if ch in "aeiou":
+        count += 1
+print(count)   # 8
+
+# shorter, using a generator expression (Intermediate level):
+print(sum(1 for ch in sentence.lower() if ch in "aeiou"))
+```
+:::

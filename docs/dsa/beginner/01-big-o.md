@@ -159,3 +159,44 @@ What is the Big-O time complexity of each?
 2. Summing the digits of a number `n` (e.g. 4821 → 15).
 3. For each item in list `a` (size m), checking if it's in **set** `b` (size k).
 4. Rewrite `count_common(a, b)` — which counts items in both lists — from O(n²) to O(n).
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Answers 1–3
+1. **O(n²)** — there are n × n (or n(n−1)/2) pairs, and printing each is O(1).
+2. **O(log n)** — each step removes one digit (`n //= 10`), and a number `n` has about log₁₀(n) digits. (In terms of the number of digits `d`, it's O(d).)
+3. **O(m)** — m lookups, each O(1) on average in a set. Building the set `b` from a list would add O(k), giving O(m + k).
+:::
+
+:::: details Solution 4
+::: code-group
+```python [Python]
+def count_common_slow(a, b):          # O(n²): `in` on a list is O(n)
+    return sum(1 for x in a if x in b)
+
+def count_common(a, b):               # O(n): set lookups are O(1)
+    b_set = set(b)
+    return sum(1 for x in a if x in b_set)
+
+assert count_common([1, 2, 3, 4], [3, 4, 5]) == count_common_slow([1, 2, 3, 4], [3, 4, 5]) == 2
+```
+
+```go [Go]
+func countCommon(a, b []int) int {
+    set := make(map[int]bool, len(b))
+    for _, x := range b {
+        set[x] = true
+    }
+    count := 0
+    for _, x := range a {
+        if set[x] {
+            count++
+        }
+    }
+    return count
+}
+```
+:::
+::::

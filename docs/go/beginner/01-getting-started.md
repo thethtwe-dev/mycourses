@@ -142,3 +142,56 @@ Go has **one** official code style. `go fmt` formats your code automatically, so
 1. Store your name and hometown in two variables and print them with `fmt.Printf`.
 2. Print the type of several variables with `%T`.
 3. Declare variables of type `int`, `string`, `bool` and `float64` without values and print their zero values with `%v`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import "fmt"
+
+func main() {
+    name := "Su Su"
+    hometown := "Mandalay"
+    fmt.Printf("My name is %s and I'm from %s.\n", name, hometown)
+}
+```
+:::
+
+::: details Solution 2
+```go
+package main
+
+import "fmt"
+
+func main() {
+    a := 42
+    b := 3.14
+    c := "hello"
+    d := true
+    e := []int{1, 2}
+    fmt.Printf("%T %T %T %T %T\n", a, b, c, d, e)
+    // int float64 string bool []int
+}
+```
+:::
+
+::: details Solution 3
+```go
+package main
+
+import "fmt"
+
+func main() {
+    var i int
+    var s string
+    var b bool
+    var f float64
+    fmt.Printf("%v %q %v %v\n", i, s, b, f)
+    // 0 "" false 0     (%q shows the empty string clearly)
+}
+```
+:::

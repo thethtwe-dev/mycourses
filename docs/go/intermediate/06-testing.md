@@ -171,3 +171,149 @@ The test fails if the printed output doesn't match the `// Output:` comment, and
 1. Write table-driven tests for a `FizzBuzz(n int) string` function, including edge cases.
 2. Write a `Stack` type with `Push`, `Pop` and `Len`, and test that `Pop` on an empty stack returns an error.
 3. Write a benchmark comparing string concatenation with `+` vs `strings.Builder` for 1,000 pieces.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+<!-- check: file=fizzbuzz.go -->
+```go
+// fizzbuzz.go
+package exercises
+
+import "strconv"
+
+func FizzBuzz(n int) string {
+    switch {
+    case n%15 == 0:
+        return "FizzBuzz"
+    case n%3 == 0:
+        return "Fizz"
+    case n%5 == 0:
+        return "Buzz"
+    default:
+        return strconv.Itoa(n)
+    }
+}
+```
+
+<!-- check: file=fizzbuzz_test.go -->
+```go
+// fizzbuzz_test.go
+package exercises
+
+import "testing"
+
+func TestFizzBuzz(t *testing.T) {
+    tests := []struct {
+        n    int
+        want string
+    }{
+        {1, "1"}, {3, "Fizz"}, {5, "Buzz"}, {15, "FizzBuzz"},
+        {30, "FizzBuzz"}, {0, "FizzBuzz"}, {-3, "Fizz"}, {98, "98"},
+    }
+    for _, tt := range tests {
+        if got := FizzBuzz(tt.n); got != tt.want {
+            t.Errorf("FizzBuzz(%d) = %q; want %q", tt.n, got, tt.want)
+        }
+    }
+}
+```
+:::
+
+::: details Solution 2
+<!-- check: file=stack.go -->
+```go
+// stack.go
+package exercises
+
+import "errors"
+
+var ErrEmptyStack = errors.New("stack is empty")
+
+type Stack struct {
+    items []int
+}
+
+func (s *Stack) Push(v int) { s.items = append(s.items, v) }
+func (s *Stack) Len() int   { return len(s.items) }
+
+func (s *Stack) Pop() (int, error) {
+    if len(s.items) == 0 {
+        return 0, ErrEmptyStack
+    }
+    v := s.items[len(s.items)-1]
+    s.items = s.items[:len(s.items)-1]
+    return v, nil
+}
+```
+
+<!-- check: file=stack_test.go -->
+```go
+// stack_test.go
+package exercises
+
+import (
+    "errors"
+    "testing"
+)
+
+func TestPopEmpty(t *testing.T) {
+    var s Stack
+    if _, err := s.Pop(); !errors.Is(err, ErrEmptyStack) {
+        t.Fatalf("got %v; want ErrEmptyStack", err)
+    }
+}
+
+func TestPushPop(t *testing.T) {
+    var s Stack
+    s.Push(1)
+    s.Push(2)
+    if v, _ := s.Pop(); v != 2 {
+        t.Errorf("Pop = %d; want 2 (last in, first out)", v)
+    }
+    if s.Len() != 1 {
+        t.Errorf("Len = %d; want 1", s.Len())
+    }
+}
+```
+:::
+
+::: details Solution 3
+<!-- check: file=concat_test.go -->
+```go
+// concat_test.go
+package exercises
+
+import (
+    "strings"
+    "testing"
+)
+
+func BenchmarkConcatPlus(b *testing.B) {
+    for b.Loop() {
+        s := ""
+        for range 1000 {
+            s += "x"
+        }
+    }
+}
+
+func BenchmarkConcatBuilder(b *testing.B) {
+    for b.Loop() {
+        var sb strings.Builder
+        for range 1000 {
+            sb.WriteString("x")
+        }
+        _ = sb.String()
+    }
+}
+```
+
+```bash
+go test -bench=Concat -benchmem
+```
+
+`+` creates a new string every time (≈1000 allocations, O(n²) copying); `strings.Builder` grows one buffer (a handful of allocations). Expect the Builder to be roughly 10–50× faster.
+:::

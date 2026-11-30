@@ -94,3 +94,36 @@ print(f"Hello, {name}!")
 1. Store your name and your hometown in two variables and print them with an f-string.
 2. Use `type()` to print the type of each variable, e.g. `print(type(age))`.
 3. Ask the user for their favourite food with `input()` and print `"I like <food> too!"`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+name = "Su Su"
+hometown = "Mandalay"
+print(f"My name is {name} and I'm from {hometown}.")
+```
+:::
+
+::: details Solution 2
+```python
+name = "Su Su"
+age = 20
+height = 5.4
+is_student = True
+
+print(type(name))        # <class 'str'>
+print(type(age))         # <class 'int'>
+print(type(height))      # <class 'float'>
+print(type(is_student))  # <class 'bool'>
+```
+:::
+
+::: details Solution 3
+```python
+food = input("What's your favourite food? ")
+print(f"I like {food} too!")
+```
+:::

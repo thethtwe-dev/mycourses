@@ -145,3 +145,72 @@ print(primes_up_to(30))   # [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
 2. Write `factorial(n)` using a loop.
 3. Write `stats(*numbers)` that returns the count, sum and average.
 4. **Mini project:** a grade calculator with functions `get_scores()`, `average(scores)` and `letter_grade(avg)`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+def is_palindrome(text):
+    cleaned = text.replace(" ", "").lower()
+    return cleaned == cleaned[::-1]
+
+print(is_palindrome("Never odd or even"))   # True
+print(is_palindrome("Hello"))               # False
+```
+:::
+
+::: details Solution 2
+```python
+def factorial(n):
+    result = 1
+    for i in range(2, n + 1):
+        result *= i
+    return result
+
+print(factorial(5))   # 120
+print(factorial(0))   # 1
+```
+:::
+
+::: details Solution 3
+```python
+def stats(*numbers):
+    count = len(numbers)
+    total = sum(numbers)
+    average = total / count if count else 0
+    return count, total, average
+
+print(stats(4, 8, 15, 16, 23, 42))   # (6, 108, 18.0)
+```
+:::
+
+::: details Solution 4
+```python
+def get_scores():
+    scores = []
+    while True:
+        text = input("Score (or 'done'): ")
+        if text == "done" or not text.isdigit():
+            break
+        scores.append(int(text))
+    return scores
+
+def average(scores):
+    return sum(scores) / len(scores) if scores else 0
+
+def letter_grade(avg):
+    if avg >= 80:
+        return "A"
+    elif avg >= 65:
+        return "B"
+    elif avg >= 50:
+        return "C"
+    return "F"
+
+scores = get_scores()
+avg = average(scores)
+print(f"Average: {avg:.1f} → grade {letter_grade(avg)}")
+```
+:::

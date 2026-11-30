@@ -287,3 +287,146 @@ Python: keys must be immutable (`str`, `int`, `tuple` — not `list`). Go: keys 
 2. **Contains duplicate within k:** is there `i ≠ j` with `nums[i] == nums[j]` and `|i - j| ≤ k`?
 3. **Subarray sum equals k:** count contiguous subarrays summing to `k`. (Hint: prefix sums + a map of how often each prefix sum has appeared.)
 4. **Isomorphic strings:** can the letters of `s` be replaced to get `t`? (`"egg"`, `"add"` → true)
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1 — First unique character
+::: code-group
+```python [Python]
+from collections import Counter
+
+def first_unique(s):
+    counts = Counter(s)
+    for i, ch in enumerate(s):
+        if counts[ch] == 1:
+            return i
+    return -1
+
+assert first_unique("leetcode") == 0
+assert first_unique("loveleetcode") == 2
+assert first_unique("aabb") == -1
+```
+
+```go [Go]
+func firstUnique(s string) int {
+    counts := map[rune]int{}
+    for _, ch := range s {
+        counts[ch]++
+    }
+    for i, ch := range s {
+        if counts[ch] == 1 {
+            return i
+        }
+    }
+    return -1
+}
+```
+:::
+::::
+
+:::: details Solution 2 — Contains duplicate within k
+::: code-group
+```python [Python]
+def contains_nearby_duplicate(nums, k):
+    last = {}                            # value → last index seen
+    for i, n in enumerate(nums):
+        if n in last and i - last[n] <= k:
+            return True
+        last[n] = i
+    return False
+
+assert contains_nearby_duplicate([1, 2, 3, 1], 3)
+assert not contains_nearby_duplicate([1, 2, 3, 1, 2, 3], 2)
+```
+
+```go [Go]
+func containsNearbyDuplicate(nums []int, k int) bool {
+    last := map[int]int{}
+    for i, n := range nums {
+        if j, ok := last[n]; ok && i-j <= k {
+            return true
+        }
+        last[n] = i
+    }
+    return false
+}
+```
+:::
+::::
+
+:::: details Solution 3 — Subarray sum equals k
+::: code-group
+```python [Python]
+from collections import defaultdict
+
+def subarray_sum(nums, k):
+    seen = defaultdict(int)
+    seen[0] = 1                          # the empty prefix
+    prefix = count = 0
+    for n in nums:
+        prefix += n
+        count += seen[prefix - k]        # earlier prefixes that make a sum of k
+        seen[prefix] += 1
+    return count
+
+assert subarray_sum([1, 1, 1], 2) == 2
+assert subarray_sum([1, 2, 3], 3) == 2   # [1,2] and [3]
+assert subarray_sum([1, -1, 0], 0) == 3
+```
+
+```go [Go]
+func subarraySum(nums []int, k int) int {
+    seen := map[int]int{0: 1}
+    prefix, count := 0, 0
+    for _, n := range nums {
+        prefix += n
+        count += seen[prefix-k]
+        seen[prefix]++
+    }
+    return count
+}
+```
+:::
+If `prefix[j] - prefix[i] == k`, the subarray between them sums to `k`. O(n) — and unlike a sliding window, it works with negative numbers.
+::::
+
+:::: details Solution 4 — Isomorphic strings
+::: code-group
+```python [Python]
+def is_isomorphic(s, t):
+    if len(s) != len(t):
+        return False
+    s_to_t, t_to_s = {}, {}
+    for a, b in zip(s, t):
+        if s_to_t.setdefault(a, b) != b or t_to_s.setdefault(b, a) != a:
+            return False
+    return True
+
+assert is_isomorphic("egg", "add")
+assert not is_isomorphic("foo", "bar")
+assert not is_isomorphic("badc", "baba")   # needs the reverse map too
+```
+
+```go [Go]
+func isIsomorphic(s, t string) bool {
+    if len(s) != len(t) {
+        return false
+    }
+    st, ts := map[byte]byte{}, map[byte]byte{}
+    for i := 0; i < len(s); i++ {
+        a, b := s[i], t[i]
+        if x, ok := st[a]; ok && x != b {
+            return false
+        }
+        if y, ok := ts[b]; ok && y != a {
+            return false
+        }
+        st[a], ts[b] = b, a
+    }
+    return true
+}
+```
+:::
+::::

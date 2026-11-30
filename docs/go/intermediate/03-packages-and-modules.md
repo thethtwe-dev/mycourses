@@ -136,3 +136,81 @@ go install github.com/user/tool@latest   # install a CLI tool
 1. Create a module with a `cmd/greet/main.go` and an `internal/greeting` package that exports `Hello(name string) string`.
 2. Add `github.com/google/uuid` as a dependency and print a new UUID.
 3. Try importing an unexported function from another package. Read the compiler error.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```bash
+mkdir greet && cd greet
+go mod init example.com/greet
+mkdir -p cmd/greet internal/greeting
+```
+
+<!-- check: skip -->
+```go
+// internal/greeting/greeting.go
+package greeting
+
+import "fmt"
+
+func Hello(name string) string {
+    return fmt.Sprintf("Hello, %s!", name)
+}
+```
+
+<!-- check: skip -->
+```go
+// cmd/greet/main.go
+package main
+
+import (
+    "fmt"
+
+    "example.com/greet/internal/greeting"
+)
+
+func main() {
+    fmt.Println(greeting.Hello("Su"))
+}
+```
+
+```bash
+go run ./cmd/greet
+# Hello, Su!
+```
+:::
+
+::: details Solution 2
+```bash
+go get github.com/google/uuid@latest
+```
+
+<!-- check: skip -->
+```go
+package main
+
+import (
+    "fmt"
+
+    "github.com/google/uuid"
+)
+
+func main() {
+    fmt.Println(uuid.New()) // e.g. 9b2c7c5e-1f0a-4b1e-9a9d-3f7a2a6f0c11
+}
+```
+
+`go.mod` now lists `github.com/google/uuid` in a `require` block, and `go.sum` contains its checksums.
+:::
+
+::: details Solution 3
+If `greeting` has `func helper() {}` and `main.go` calls `greeting.helper()`, the compiler says:
+
+```
+./main.go:9:14: undefined: greeting.helper
+```
+
+Go doesn't even admit the name exists outside the package — that's how unexported names keep a package's internals private. (In the same way, importing an `internal/` package from a *different* module fails with `use of internal package ... not allowed`.)
+:::

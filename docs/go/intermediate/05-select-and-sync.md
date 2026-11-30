@@ -171,3 +171,186 @@ once.Do(func() { fmt.Println("init") })   // ignored
 1. Run the racy counter with `go run -race .` and read the report. Then fix it with a `Mutex`, and again with `atomic.Int64`.
 2. Write `firstResponse(urls []string) string` that queries all URLs concurrently and returns whichever answers first (simulate with random sleeps).
 3. Build a thread-safe `Bank` with `Deposit`, `Withdraw` and `Balance`, and test it with 100 concurrent goroutines.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+With a mutex:
+
+```go
+package main
+
+import (
+    "fmt"
+    "sync"
+)
+
+func main() {
+    var (
+        mu      sync.Mutex
+        counter int
+        wg      sync.WaitGroup
+    )
+    for range 1000 {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            mu.Lock()
+            counter++
+            mu.Unlock()
+        }()
+    }
+    wg.Wait()
+    fmt.Println(counter) // always 1000
+}
+```
+
+With `atomic.Int64` (simpler and faster for a single number):
+
+```go
+package main
+
+import (
+    "fmt"
+    "sync"
+    "sync/atomic"
+)
+
+func main() {
+    var counter atomic.Int64
+    var wg sync.WaitGroup
+    for range 1000 {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            counter.Add(1)
+        }()
+    }
+    wg.Wait()
+    fmt.Println(counter.Load()) // always 1000
+}
+```
+
+The race detector report for the original code shows a `WARNING: DATA RACE` with the two goroutines' stack traces pointing at `counter++`.
+:::
+
+::: details Solution 2
+```go
+package main
+
+import (
+    "fmt"
+    "math/rand/v2"
+    "time"
+)
+
+func query(url string) string {
+    time.Sleep(time.Duration(rand.IntN(1000)) * time.Millisecond)
+    return "response from " + url
+}
+
+func firstResponse(urls []string) string {
+    ch := make(chan string, len(urls)) // buffered: slower goroutines don't block forever
+    for _, u := range urls {
+        go func() { ch <- query(u) }()
+    }
+    return <-ch
+}
+
+func main() {
+    fmt.Println(firstResponse([]string{"mirror-1", "mirror-2", "mirror-3"}))
+}
+```
+
+The buffer size matters: with an unbuffered channel, the losing goroutines would wait forever to send — a **goroutine leak**.
+:::
+
+::: details Solution 3
+<!-- check: file=bank.go -->
+```go
+// bank.go
+package bank
+
+import (
+    "errors"
+    "sync"
+)
+
+var ErrInsufficientFunds = errors.New("insufficient funds")
+
+type Bank struct {
+    mu      sync.Mutex
+    balance int
+}
+
+func (b *Bank) Deposit(amount int) {
+    b.mu.Lock()
+    defer b.mu.Unlock()
+    b.balance += amount
+}
+
+func (b *Bank) Withdraw(amount int) error {
+    b.mu.Lock()
+    defer b.mu.Unlock()
+    if amount > b.balance { // check and change under the SAME lock
+        return ErrInsufficientFunds
+    }
+    b.balance -= amount
+    return nil
+}
+
+func (b *Bank) Balance() int {
+    b.mu.Lock()
+    defer b.mu.Unlock()
+    return b.balance
+}
+```
+
+<!-- check: file=bank_test.go -->
+```go
+// bank_test.go
+package bank
+
+import (
+    "sync"
+    "testing"
+)
+
+func TestConcurrentDeposits(t *testing.T) {
+    var b Bank
+    var wg sync.WaitGroup
+    for range 100 {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            b.Deposit(10)
+        }()
+    }
+    wg.Wait()
+    if got := b.Balance(); got != 1000 {
+        t.Fatalf("balance = %d; want 1000", got)
+    }
+}
+
+func TestNeverNegative(t *testing.T) {
+    var b Bank
+    b.Deposit(50)
+    var wg sync.WaitGroup
+    for range 100 {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            b.Withdraw(1)
+        }()
+    }
+    wg.Wait()
+    if got := b.Balance(); got != 0 {
+        t.Fatalf("balance = %d; want 0", got)
+    }
+}
+```
+
+Run with `go test -race` — the race detector stays quiet because every access goes through the mutex.
+:::

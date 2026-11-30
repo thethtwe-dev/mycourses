@@ -271,3 +271,197 @@ Look for words like: **"number of ways"**, **"minimum/maximum"**, **"longest/sho
 3. **Edit distance:** minimum insert/delete/replace operations to turn one word into another (2D DP).
 4. **Word break:** can a string be split into dictionary words? (`"leetcode"`, `["leet", "code"]` → true)
 5. **Partition equal subset sum:** can an array be split into two parts with equal sums? (Knapsack variant.)
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1 — Min cost climbing stairs
+::: code-group
+```python [Python]
+def min_cost_climbing(cost):
+    # dp[i] = cheapest way to stand on step i (you may start at step 0 or 1)
+    prev2, prev1 = 0, 0
+    for i in range(2, len(cost) + 1):
+        prev2, prev1 = prev1, min(prev1 + cost[i - 1], prev2 + cost[i - 2])
+    return prev1
+
+assert min_cost_climbing([10, 15, 20]) == 15
+assert min_cost_climbing([1, 100, 1, 1, 1, 100, 1, 1, 100, 1]) == 6
+```
+
+```go [Go]
+func minCostClimbing(cost []int) int {
+    prev2, prev1 := 0, 0
+    for i := 2; i <= len(cost); i++ {
+        prev2, prev1 = prev1, min(prev1+cost[i-1], prev2+cost[i-2])
+    }
+    return prev1
+}
+```
+:::
+::::
+
+:::: details Solution 2 — Unique paths
+::: code-group
+```python [Python]
+def unique_paths(m, n):
+    row = [1] * n                     # first row: only one way to reach each cell
+    for _ in range(1, m):
+        for j in range(1, n):
+            row[j] += row[j - 1]      # from above (row[j]) + from the left (row[j-1])
+    return row[-1]
+
+assert unique_paths(3, 7) == 28
+assert unique_paths(3, 2) == 3
+```
+
+```go [Go]
+func uniquePaths(m, n int) int {
+    row := make([]int, n)
+    for j := range row {
+        row[j] = 1
+    }
+    for i := 1; i < m; i++ {
+        for j := 1; j < n; j++ {
+            row[j] += row[j-1]
+        }
+    }
+    return row[n-1]
+}
+```
+:::
+`dp[i][j] = dp[i-1][j] + dp[i][j-1]`, kept in a single row to use O(n) memory.
+::::
+
+:::: details Solution 3 — Edit distance
+::: code-group
+```python [Python]
+def edit_distance(a, b):
+    m, n = len(a), len(b)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(m + 1):
+        dp[i][0] = i                  # delete everything
+    for j in range(n + 1):
+        dp[0][j] = j                  # insert everything
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if a[i - 1] == b[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:
+                dp[i][j] = 1 + min(dp[i - 1][j],      # delete
+                                   dp[i][j - 1],      # insert
+                                   dp[i - 1][j - 1])  # replace
+    return dp[m][n]
+
+assert edit_distance("horse", "ros") == 3
+assert edit_distance("intention", "execution") == 5
+```
+
+```go [Go]
+func editDistance(a, b string) int {
+    m, n := len(a), len(b)
+    dp := make([][]int, m+1)
+    for i := range dp {
+        dp[i] = make([]int, n+1)
+        dp[i][0] = i
+    }
+    for j := range n + 1 {
+        dp[0][j] = j
+    }
+    for i := 1; i <= m; i++ {
+        for j := 1; j <= n; j++ {
+            if a[i-1] == b[j-1] {
+                dp[i][j] = dp[i-1][j-1]
+            } else {
+                dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])
+            }
+        }
+    }
+    return dp[m][n]
+}
+```
+:::
+Spell checkers and DNA comparison tools use this (Levenshtein distance).
+::::
+
+:::: details Solution 4 — Word break
+::: code-group
+```python [Python]
+def word_break(s, words):
+    words = set(words)
+    ok = [True] + [False] * len(s)     # ok[i]: can s[:i] be split into words?
+    for i in range(1, len(s) + 1):
+        for j in range(i):
+            if ok[j] and s[j:i] in words:
+                ok[i] = True
+                break
+    return ok[-1]
+
+assert word_break("leetcode", ["leet", "code"])
+assert word_break("applepenapple", ["apple", "pen"])
+assert not word_break("catsandog", ["cats", "dog", "sand", "and", "cat"])
+```
+
+```go [Go]
+func wordBreak(s string, wordList []string) bool {
+    words := map[string]bool{}
+    for _, w := range wordList {
+        words[w] = true
+    }
+    ok := make([]bool, len(s)+1)
+    ok[0] = true
+    for i := 1; i <= len(s); i++ {
+        for j := range i {
+            if ok[j] && words[s[j:i]] {
+                ok[i] = true
+                break
+            }
+        }
+    }
+    return ok[len(s)]
+}
+```
+:::
+::::
+
+:::: details Solution 5 — Partition equal subset sum
+::: code-group
+```python [Python]
+def can_partition(nums):
+    total = sum(nums)
+    if total % 2:
+        return False                   # odd total can't split evenly
+    target = total // 2
+    reachable = [True] + [False] * target   # reachable[s]: some subset sums to s
+    for n in nums:
+        for s in range(target, n - 1, -1):  # backwards: each number used once (0/1 knapsack)
+            reachable[s] = reachable[s] or reachable[s - n]
+    return reachable[target]
+
+assert can_partition([1, 5, 11, 5])     # [1, 5, 5] and [11]
+assert not can_partition([1, 2, 3, 5])
+```
+
+```go [Go]
+func canPartition(nums []int) bool {
+    total := 0
+    for _, n := range nums {
+        total += n
+    }
+    if total%2 != 0 {
+        return false
+    }
+    target := total / 2
+    reachable := make([]bool, target+1)
+    reachable[0] = true
+    for _, n := range nums {
+        for s := target; s >= n; s-- {
+            reachable[s] = reachable[s] || reachable[s-n]
+        }
+    }
+    return reachable[target]
+}
+```
+:::
+::::

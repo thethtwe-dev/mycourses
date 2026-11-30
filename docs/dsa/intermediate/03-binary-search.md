@@ -228,3 +228,166 @@ This pattern solves many "minimise the maximum" / "maximise the minimum" problem
 2. **Search in a rotated sorted array:** `[4,5,6,7,0,1,2]`, find `0` in O(log n).
 3. **Find peak element:** an element bigger than its neighbours, in O(log n).
 4. **Koko eating bananas:** minimum eating speed to finish all piles within `h` hours (binary search on the answer).
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1 — Search insert position
+::: code-group
+```python [Python]
+def search_insert(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return lo                     # first index with nums[i] >= target
+
+assert search_insert([1, 3, 5, 6], 5) == 2
+assert search_insert([1, 3, 5, 6], 2) == 1
+assert search_insert([1, 3, 5, 6], 7) == 4
+```
+
+```go [Go]
+func searchInsert(nums []int, target int) int {
+    i, _ := slices.BinarySearch(nums, target) // already does exactly this
+    return i
+}
+```
+:::
+::::
+
+:::: details Solution 2 — Search in a rotated sorted array
+::: code-group
+```python [Python]
+def search_rotated(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[lo] <= nums[mid]:                 # left half is sorted
+            if nums[lo] <= target < nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:                                     # right half is sorted
+            if nums[mid] < target <= nums[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1
+
+assert search_rotated([4, 5, 6, 7, 0, 1, 2], 0) == 4
+assert search_rotated([4, 5, 6, 7, 0, 1, 2], 3) == -1
+```
+
+```go [Go]
+func searchRotated(nums []int, target int) int {
+    lo, hi := 0, len(nums)-1
+    for lo <= hi {
+        mid := lo + (hi-lo)/2
+        if nums[mid] == target {
+            return mid
+        }
+        if nums[lo] <= nums[mid] {
+            if nums[lo] <= target && target < nums[mid] {
+                hi = mid - 1
+            } else {
+                lo = mid + 1
+            }
+        } else {
+            if nums[mid] < target && target <= nums[hi] {
+                lo = mid + 1
+            } else {
+                hi = mid - 1
+            }
+        }
+    }
+    return -1
+}
+```
+:::
+The key insight: at least one half around `mid` is always sorted, so we can tell whether the target is inside it.
+::::
+
+:::: details Solution 3 — Find peak element
+::: code-group
+```python [Python]
+def find_peak(nums):
+    lo, hi = 0, len(nums) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if nums[mid] < nums[mid + 1]:
+            lo = mid + 1            # going uphill → a peak is to the right
+        else:
+            hi = mid                # going downhill → a peak is here or to the left
+    return lo
+
+i = find_peak([1, 2, 1, 3, 5, 6, 4])
+assert i in (1, 5)
+```
+
+```go [Go]
+func findPeak(nums []int) int {
+    lo, hi := 0, len(nums)-1
+    for lo < hi {
+        mid := lo + (hi-lo)/2
+        if nums[mid] < nums[mid+1] {
+            lo = mid + 1
+        } else {
+            hi = mid
+        }
+    }
+    return lo
+}
+```
+:::
+::::
+
+:::: details Solution 4 — Koko eating bananas
+::: code-group
+```python [Python]
+def min_eating_speed(piles, h):
+    def hours_needed(speed):
+        return sum((p + speed - 1) // speed for p in piles)   # ceil(p / speed)
+
+    lo, hi = 1, max(piles)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if hours_needed(mid) <= h:
+            hi = mid                 # fast enough — try slower
+        else:
+            lo = mid + 1
+    return lo
+
+assert min_eating_speed([3, 6, 7, 11], 8) == 4
+assert min_eating_speed([30, 11, 23, 4, 20], 5) == 30
+```
+
+```go [Go]
+func minEatingSpeed(piles []int, h int) int {
+    hours := func(speed int) int {
+        total := 0
+        for _, p := range piles {
+            total += (p + speed - 1) / speed
+        }
+        return total
+    }
+    lo, hi := 1, slices.Max(piles)
+    for lo < hi {
+        mid := lo + (hi-lo)/2
+        if hours(mid) <= h {
+            hi = mid
+        } else {
+            lo = mid + 1
+        }
+    }
+    return lo
+}
+```
+:::
+::::

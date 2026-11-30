@@ -141,3 +141,87 @@ Even better: avoid shared state. Let each worker return a result and combine the
 1. Use `ThreadPoolExecutor` to check the HTTP status of 10 websites in parallel with `requests`.
 2. Rewrite it with `asyncio` and `httpx.AsyncClient`, limiting to 3 requests at a time.
 3. Compare the time to compute `count_primes` for four numbers sequentially vs with `ProcessPoolExecutor`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+<!-- check: skip -->
+```python
+from concurrent.futures import ThreadPoolExecutor
+import requests
+
+SITES = [
+    "https://www.python.org", "https://go.dev", "https://github.com",
+    "https://www.wikipedia.org", "https://www.google.com", "https://www.bbc.com",
+    "https://stackoverflow.com", "https://www.mozilla.org", "https://pypi.org",
+    "https://example.com",
+]
+
+def status(url):
+    try:
+        return url, requests.get(url, timeout=10).status_code
+    except requests.RequestException as e:
+        return url, f"error: {type(e).__name__}"
+
+with ThreadPoolExecutor(max_workers=10) as pool:
+    for url, code in pool.map(status, SITES):
+        print(code, url)
+```
+:::
+
+::: details Solution 2
+<!-- check: skip -->
+```python
+import asyncio
+import httpx   # pip install httpx
+
+SITES = ["https://www.python.org", "https://go.dev", "https://github.com"]  # ...
+
+async def status(client, sem, url):
+    async with sem:                     # at most 3 requests at a time
+        try:
+            r = await client.get(url, timeout=10)
+            return url, r.status_code
+        except httpx.HTTPError as e:
+            return url, f"error: {type(e).__name__}"
+
+async def main():
+    sem = asyncio.Semaphore(3)
+    async with httpx.AsyncClient(follow_redirects=True) as client:
+        results = await asyncio.gather(*(status(client, sem, u) for u in SITES))
+    for url, code in results:
+        print(code, url)
+
+asyncio.run(main())
+```
+:::
+
+::: details Solution 3
+```python
+import time
+from concurrent.futures import ProcessPoolExecutor
+
+def count_primes(limit):
+    return sum(1 for n in range(2, limit)
+               if all(n % d for d in range(2, int(n ** 0.5) + 1)))
+
+if __name__ == "__main__":
+    limits = [20_000, 30_000, 40_000, 50_000]
+
+    start = time.perf_counter()
+    sequential = [count_primes(n) for n in limits]
+    t_seq = time.perf_counter() - start
+
+    start = time.perf_counter()
+    with ProcessPoolExecutor() as pool:
+        parallel = list(pool.map(count_primes, limits))
+    t_par = time.perf_counter() - start
+
+    assert sequential == parallel
+    print(f"sequential: {t_seq:.2f}s, processes: {t_par:.2f}s")
+```
+
+On a 4-core machine the process version is usually 2–4× faster. With **threads** it would not be faster, because of the GIL.
+:::

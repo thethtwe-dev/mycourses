@@ -204,3 +204,167 @@ func (t *Team) Members() []string {
 1. Build a `Temperature` type that stores Celsius privately, rejects values below −273.15, and exposes `fahrenheit` as a computed value.
 2. Build a `ShoppingCart` where items can only be added through `add_item(name, price, qty)`, quantity must be ≥ 1, and `total` is computed.
 3. Build a `Password` type whose constructor rejects passwords shorter than 8 characters and never exposes the raw password — only a `matches(text)` method.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1
+::: code-group
+```python [Python]
+class Temperature:
+    ABSOLUTE_ZERO = -273.15
+
+    def __init__(self, celsius):
+        self.celsius = celsius            # goes through the setter
+
+    @property
+    def celsius(self):
+        return self._celsius
+
+    @celsius.setter
+    def celsius(self, value):
+        if value < self.ABSOLUTE_ZERO:
+            raise ValueError("Below absolute zero")
+        self._celsius = value
+
+    @property
+    def fahrenheit(self):
+        return self._celsius * 9 / 5 + 32
+
+t = Temperature(100)
+assert t.fahrenheit == 212
+try:
+    Temperature(-300)
+    raise AssertionError("should have failed")
+except ValueError:
+    pass
+```
+
+```go [Go]
+type Temperature struct {
+    celsius float64
+}
+
+func NewTemperature(c float64) (Temperature, error) {
+    if c < -273.15 {
+        return Temperature{}, errors.New("below absolute zero")
+    }
+    return Temperature{celsius: c}, nil
+}
+
+func (t Temperature) Celsius() float64    { return t.celsius }
+func (t Temperature) Fahrenheit() float64 { return t.celsius*9/5 + 32 }
+```
+:::
+::::
+
+:::: details Solution 2
+::: code-group
+```python [Python]
+class ShoppingCart:
+    def __init__(self):
+        self._items = []
+
+    def add_item(self, name, price, qty=1):
+        if qty < 1:
+            raise ValueError("Quantity must be at least 1")
+        if price < 0:
+            raise ValueError("Price cannot be negative")
+        self._items.append((name, price, qty))
+
+    @property
+    def items(self):
+        return tuple(self._items)           # read-only view
+
+    @property
+    def total(self):
+        return sum(price * qty for _, price, qty in self._items)
+
+cart = ShoppingCart()
+cart.add_item("Tea", 1500, 2)
+cart.add_item("Cake", 2500)
+assert cart.total == 5500
+```
+
+```go [Go]
+type item struct {
+    name  string
+    price float64
+    qty   int
+}
+
+type ShoppingCart struct {
+    items []item
+}
+
+func (c *ShoppingCart) AddItem(name string, price float64, qty int) error {
+    if qty < 1 {
+        return errors.New("quantity must be at least 1")
+    }
+    c.items = append(c.items, item{name, price, qty})
+    return nil
+}
+
+func (c *ShoppingCart) Total() float64 {
+    total := 0.0
+    for _, it := range c.items {
+        total += it.price * float64(it.qty)
+    }
+    return total
+}
+```
+:::
+::::
+
+:::: details Solution 3
+::: code-group
+```python [Python]
+import hashlib
+import hmac
+import os
+
+class Password:
+    def __init__(self, raw: str):
+        if len(raw) < 8:
+            raise ValueError("Password must be at least 8 characters")
+        self._salt = os.urandom(16)
+        self._hash = self._digest(raw)       # never store the raw text
+
+    def _digest(self, text):
+        return hashlib.pbkdf2_hmac("sha256", text.encode(), self._salt, 100_000)
+
+    def matches(self, text: str) -> bool:
+        return hmac.compare_digest(self._digest(text), self._hash)
+
+    def __repr__(self):
+        return "Password(****)"              # don't leak it when printed
+
+p = Password("correct horse")
+assert p.matches("correct horse") and not p.matches("wrong")
+```
+
+```go [Go]
+// uses golang.org/x/crypto/bcrypt in real projects; this is the idea
+type Password struct {
+    hash [32]byte
+}
+
+func NewPassword(raw string) (Password, error) {
+    if len(raw) < 8 {
+        return Password{}, errors.New("password must be at least 8 characters")
+    }
+    return Password{hash: sha256.Sum256([]byte(raw))}, nil
+}
+
+func (p Password) Matches(text string) bool {
+    h := sha256.Sum256([]byte(text))
+    return subtle.ConstantTimeCompare(h[:], p.hash[:]) == 1
+}
+
+func (Password) String() string { return "Password(****)" }
+```
+:::
+
+In production, use a slow password hash like **bcrypt** or **argon2** — plain SHA-256 is too fast to resist guessing attacks.
+::::

@@ -183,3 +183,171 @@ Navigation apps use Dijkstra-like algorithms with many extra optimisations.
 1. **Network delay time:** a signal starts at node `k`. How long until every node receives it? (Max of Dijkstra distances; -1 if some node is unreachable.)
 2. **Cheapest flights within K stops:** find the cheapest price from `src` to `dst` using at most `k` stops. (Hint: Bellman-Ford with k+1 rounds, or BFS with state `(node, stops)`.)
 3. **Path with minimum effort:** in a height grid, minimise the **maximum** height difference along the path. (Dijkstra where the "distance" is the max, not the sum.)
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1 — Network delay time
+::: code-group
+```python [Python]
+import heapq
+from collections import defaultdict
+
+def network_delay(times, n, k):
+    """times: list of (u, v, w) directed edges; nodes are 1..n."""
+    graph = defaultdict(list)
+    for u, v, w in times:
+        graph[u].append((v, w))
+    dist = {}
+    heap = [(0, k)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u in dist:
+            continue                         # already finalised
+        dist[u] = d
+        for v, w in graph[u]:
+            if v not in dist:
+                heapq.heappush(heap, (d + w, v))
+    return max(dist.values()) if len(dist) == n else -1
+
+assert network_delay([(2, 1, 1), (2, 3, 1), (3, 4, 1)], 4, 2) == 2
+assert network_delay([(1, 2, 1)], 2, 2) == -1
+```
+
+```go [Go]
+// reuse Dijkstra() from the lesson
+func networkDelay(graph map[string][]Edge, n int, k string) int {
+    dist, _ := Dijkstra(graph, k)
+    if len(dist) != n {
+        return -1
+    }
+    longest := 0
+    for _, d := range dist {
+        longest = max(longest, d)
+    }
+    return longest
+}
+```
+:::
+::::
+
+:::: details Solution 2 — Cheapest flights within K stops
+::: code-group
+```python [Python]
+def cheapest_price(n, flights, src, dst, k):
+    INF = float("inf")
+    cost = [INF] * n
+    cost[src] = 0
+    for _ in range(k + 1):                   # k stops = at most k + 1 flights
+        new = cost[:]                        # copy, so one round uses only last round's values
+        for u, v, price in flights:
+            if cost[u] + price < new[v]:
+                new[v] = cost[u] + price
+        cost = new
+    return -1 if cost[dst] == INF else cost[dst]
+
+flights = [(0, 1, 100), (1, 2, 100), (2, 3, 100), (0, 2, 500), (1, 3, 600)]
+assert cheapest_price(4, flights, 0, 3, 1) == 600   # 0 → 2 → 3
+assert cheapest_price(4, flights, 0, 3, 2) == 300   # 0 → 1 → 2 → 3
+```
+
+```go [Go]
+func cheapestPrice(n int, flights [][3]int, src, dst, k int) int {
+    const inf = math.MaxInt / 2
+    cost := make([]int, n)
+    for i := range cost {
+        cost[i] = inf
+    }
+    cost[src] = 0
+    for range k + 1 {
+        next := slices.Clone(cost)
+        for _, f := range flights {
+            u, v, p := f[0], f[1], f[2]
+            if cost[u]+p < next[v] {
+                next[v] = cost[u] + p
+            }
+        }
+        cost = next
+    }
+    if cost[dst] == inf {
+        return -1
+    }
+    return cost[dst]
+}
+```
+:::
+This is Bellman-Ford limited to `k + 1` rounds. Plain Dijkstra fails here because the cheapest path might use too many stops.
+::::
+
+:::: details Solution 3 — Path with minimum effort
+::: code-group
+```python [Python]
+import heapq
+
+def minimum_effort(heights):
+    rows, cols = len(heights), len(heights[0])
+    effort = [[float("inf")] * cols for _ in range(rows)]
+    effort[0][0] = 0
+    heap = [(0, 0, 0)]
+    while heap:
+        e, r, c = heapq.heappop(heap)
+        if (r, c) == (rows - 1, cols - 1):
+            return e
+        if e > effort[r][c]:
+            continue
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols:
+                ne = max(e, abs(heights[nr][nc] - heights[r][c]))   # max, not sum!
+                if ne < effort[nr][nc]:
+                    effort[nr][nc] = ne
+                    heapq.heappush(heap, (ne, nr, nc))
+
+assert minimum_effort([[1, 2, 2], [3, 8, 2], [5, 3, 5]]) == 2
+```
+
+```go [Go]
+func minimumEffort(h [][]int) int {
+    rows, cols := len(h), len(h[0])
+    effort := make([][]int, rows)
+    for i := range effort {
+        effort[i] = make([]int, cols)
+        for j := range effort[i] {
+            effort[i][j] = math.MaxInt
+        }
+    }
+    effort[0][0] = 0
+    // simple O(V²) Dijkstra without a heap keeps the code short
+    done := make([][]bool, rows)
+    for i := range done {
+        done[i] = make([]bool, cols)
+    }
+    for {
+        r, c := -1, -1
+        for i := range rows {
+            for j := range cols {
+                if !done[i][j] && (r == -1 || effort[i][j] < effort[r][c]) {
+                    r, c = i, j
+                }
+            }
+        }
+        if r == rows-1 && c == cols-1 {
+            return effort[r][c]
+        }
+        done[r][c] = true
+        for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+            nr, nc := r+d[0], c+d[1]
+            if nr >= 0 && nr < rows && nc >= 0 && nc < cols && !done[nr][nc] {
+                diff := h[nr][nc] - h[r][c]
+                if diff < 0 {
+                    diff = -diff
+                }
+                effort[nr][nc] = min(effort[nr][nc], max(effort[r][c], diff))
+            }
+        }
+    }
+}
+```
+:::
+::::

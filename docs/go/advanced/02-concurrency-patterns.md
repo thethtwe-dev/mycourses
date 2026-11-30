@@ -238,3 +238,183 @@ Checklist:
 1. Build a worker pool that computes SHA-256 hashes of every file in a folder using 4 workers.
 2. Build a 3-stage pipeline: read lines from a file → convert to uppercase → count words.
 3. Use `errgroup` to fetch 5 URLs with a limit of 2 at a time, and make it fail fast if one URL is invalid.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import (
+    "crypto/sha256"
+    "fmt"
+    "io"
+    "os"
+    "path/filepath"
+    "sync"
+)
+
+type result struct {
+    path string
+    hash string
+    err  error
+}
+
+func hashFile(path string) (string, error) {
+    f, err := os.Open(path)
+    if err != nil {
+        return "", err
+    }
+    defer f.Close()
+    h := sha256.New()
+    if _, err := io.Copy(h, f); err != nil {
+        return "", err
+    }
+    return fmt.Sprintf("%x", h.Sum(nil)), nil
+}
+
+func main() {
+    dir := "."
+    paths := make(chan string)
+    results := make(chan result)
+
+    var wg sync.WaitGroup
+    for range 4 { // 4 workers
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            for p := range paths {
+                h, err := hashFile(p)
+                results <- result{p, h, err}
+            }
+        }()
+    }
+
+    go func() {
+        defer close(paths)
+        filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+            if err == nil && !d.IsDir() {
+                paths <- p
+            }
+            return nil
+        })
+    }()
+
+    go func() {
+        wg.Wait()
+        close(results)
+    }()
+
+    for r := range results {
+        if r.err != nil {
+            fmt.Println("error:", r.path, r.err)
+            continue
+        }
+        fmt.Printf("%s  %s\n", r.hash[:16], r.path)
+    }
+}
+```
+:::
+
+::: details Solution 2
+```go
+package main
+
+import (
+    "bufio"
+    "fmt"
+    "os"
+    "strings"
+)
+
+func readLines(path string) <-chan string {
+    out := make(chan string)
+    go func() {
+        defer close(out)
+        f, err := os.Open(path)
+        if err != nil {
+            fmt.Println(err)
+            return
+        }
+        defer f.Close()
+        sc := bufio.NewScanner(f)
+        for sc.Scan() {
+            out <- sc.Text()
+        }
+    }()
+    return out
+}
+
+func toUpper(in <-chan string) <-chan string {
+    out := make(chan string)
+    go func() {
+        defer close(out)
+        for line := range in {
+            out <- strings.ToUpper(line)
+        }
+    }()
+    return out
+}
+
+func countWords(in <-chan string) map[string]int {
+    counts := map[string]int{}
+    for line := range in {
+        for _, w := range strings.Fields(line) {
+            counts[w]++
+        }
+    }
+    return counts
+}
+
+func main() {
+    counts := countWords(toUpper(readLines("input.txt")))
+    fmt.Println(counts)
+}
+```
+:::
+
+::: details Solution 3
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "net/http"
+
+    "golang.org/x/sync/errgroup"
+)
+
+func fetchAll(ctx context.Context, urls []string) error {
+    g, ctx := errgroup.WithContext(ctx)
+    g.SetLimit(2) // at most 2 requests at a time
+
+    for _, url := range urls {
+        g.Go(func() error {
+            req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+            if err != nil {
+                return fmt.Errorf("bad url %q: %w", url, err) // fails fast, cancels ctx
+            }
+            resp, err := http.DefaultClient.Do(req)
+            if err != nil {
+                return err
+            }
+            resp.Body.Close()
+            fmt.Println(resp.Status, url)
+            return nil
+        })
+    }
+    return g.Wait()
+}
+
+func main() {
+    err := fetchAll(context.Background(), []string{
+        "https://go.dev", "https://example.com", "://not-a-url",
+        "https://github.com", "https://pkg.go.dev",
+    })
+    fmt.Println("error:", err)
+}
+```
+:::

@@ -198,3 +198,133 @@ Go's designers made composition the **only** option — and Go codebases stay ea
 1. Create `Employee` → `Manager` (Python inheritance). `Manager` has a list of reports and overrides `describe()` using `super()`.
 2. Model a game character using composition: a `Character` has a `Weapon` and an `Armor`. Swap the weapon at runtime.
 3. Redesign the Bird/Penguin problem using composition: give each animal a list of abilities (`Flyer`, `Swimmer`, `Walker`) instead of a hierarchy.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+class Employee:
+    def __init__(self, name, salary):
+        self.name = name
+        self.salary = salary
+
+    def describe(self):
+        return f"{self.name} earns {self.salary:,}"
+
+
+class Manager(Employee):
+    def __init__(self, name, salary, reports=None):
+        super().__init__(name, salary)
+        self.reports = reports or []
+
+    def describe(self):
+        names = ", ".join(r.name for r in self.reports) or "nobody"
+        return super().describe() + f" and manages {names}"
+
+
+team = [Employee("Su", 900_000), Employee("Kyaw", 850_000)]
+boss = Manager("Hla", 1_500_000, team)
+print(boss.describe())   # Hla earns 1,500,000 and manages Su, Kyaw
+assert "manages Su, Kyaw" in boss.describe()
+```
+:::
+
+:::: details Solution 2
+::: code-group
+```python [Python]
+class Weapon:
+    def __init__(self, name, damage):
+        self.name, self.damage = name, damage
+
+class Armor:
+    def __init__(self, name, defense):
+        self.name, self.defense = name, defense
+
+class Character:
+    def __init__(self, name, weapon, armor):
+        self.name, self.weapon, self.armor = name, weapon, armor
+
+    def attack(self, other):
+        return max(0, self.weapon.damage - other.armor.defense)
+
+hero = Character("Hero", Weapon("Stick", 5), Armor("Cloth", 1))
+orc = Character("Orc", Weapon("Club", 8), Armor("Leather", 3))
+assert hero.attack(orc) == 2
+hero.weapon = Weapon("Sword", 15)       # swap at runtime
+assert hero.attack(orc) == 12
+```
+
+```go [Go]
+type Weapon struct {
+    Name   string
+    Damage int
+}
+
+type Armor struct {
+    Name    string
+    Defense int
+}
+
+type Character struct {
+    Name   string
+    Weapon Weapon
+    Armor  Armor
+}
+
+func (c *Character) Attack(other *Character) int {
+    return max(0, c.Weapon.Damage-other.Armor.Defense)
+}
+
+// hero.Weapon = Weapon{"Sword", 15}   // swap at runtime
+```
+:::
+::::
+
+:::: details Solution 3
+::: code-group
+```python [Python]
+class Flyer:
+    def move(self): return "flies"
+
+class Swimmer:
+    def move(self): return "swims"
+
+class Walker:
+    def move(self): return "walks"
+
+class Animal:
+    def __init__(self, name, abilities):
+        self.name = name
+        self.abilities = abilities
+
+    def moves(self):
+        return [a.move() for a in self.abilities]
+
+eagle = Animal("Eagle", [Flyer(), Walker()])
+penguin = Animal("Penguin", [Swimmer(), Walker()])     # no fly() to inherit by mistake
+flying_fish = Animal("Flying fish", [Swimmer(), Flyer()])
+assert penguin.moves() == ["swims", "walks"]
+```
+
+```go [Go]
+type Ability interface{ Move() string }
+
+type Flyer struct{}
+type Swimmer struct{}
+type Walker struct{}
+
+func (Flyer) Move() string   { return "flies" }
+func (Swimmer) Move() string { return "swims" }
+func (Walker) Move() string  { return "walks" }
+
+type Animal struct {
+    Name      string
+    Abilities []Ability
+}
+
+var penguin = Animal{"Penguin", []Ability{Swimmer{}, Walker{}}}
+```
+:::
+::::

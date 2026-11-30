@@ -218,3 +218,124 @@ func TestHealth(t *testing.T) {
 1. Build a `GET /time` endpoint that returns the current time as JSON: `{"time": "..."}`.
 2. Add a middleware that adds an `X-Request-ID` header to every response.
 3. Write a `httptest` test for `POST /items` that checks a `400` is returned for invalid JSON.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import (
+    "encoding/json"
+    "log"
+    "net/http"
+    "time"
+)
+
+func timeHandler(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set("Content-Type", "application/json")
+    json.NewEncoder(w).Encode(map[string]string{
+        "time": time.Now().Format(time.RFC3339),
+    })
+}
+
+func main() {
+    mux := http.NewServeMux()
+    mux.HandleFunc("GET /time", timeHandler)
+    log.Fatal(http.ListenAndServe(":8080", mux))
+}
+```
+:::
+
+::: details Solution 2
+```go
+package main
+
+import (
+    "crypto/rand"
+    "encoding/hex"
+    "net/http"
+)
+
+func requestID(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        b := make([]byte, 8)
+        rand.Read(b)
+        w.Header().Set("X-Request-ID", hex.EncodeToString(b)) // set BEFORE the handler writes
+        next.ServeHTTP(w, r)
+    })
+}
+```
+
+Use it by wrapping the mux: `http.ListenAndServe(":8080", requestID(mux))`.
+:::
+
+::: details Solution 3
+<!-- check: file=items.go -->
+```go
+// items.go
+package main
+
+import (
+    "encoding/json"
+    "net/http"
+)
+
+type Item struct {
+    Name  string  `json:"name"`
+    Price float64 `json:"price"`
+}
+
+func createItem(w http.ResponseWriter, r *http.Request) {
+    var item Item
+    if err := json.NewDecoder(r.Body).Decode(&item); err != nil {
+        http.Error(w, `{"error":"invalid JSON"}`, http.StatusBadRequest)
+        return
+    }
+    w.WriteHeader(http.StatusCreated)
+    json.NewEncoder(w).Encode(item)
+}
+
+func main() {
+    http.HandleFunc("POST /items", createItem)
+    http.ListenAndServe(":8080", nil)
+}
+```
+
+<!-- check: file=items_test.go -->
+```go
+// items_test.go
+package main
+
+import (
+    "net/http"
+    "net/http/httptest"
+    "strings"
+    "testing"
+)
+
+func TestCreateItemInvalidJSON(t *testing.T) {
+    req := httptest.NewRequest(http.MethodPost, "/items", strings.NewReader(`{"name":`))
+    rec := httptest.NewRecorder()
+
+    createItem(rec, req)
+
+    if rec.Code != http.StatusBadRequest {
+        t.Fatalf("status = %d; want %d", rec.Code, http.StatusBadRequest)
+    }
+}
+
+func TestCreateItemOK(t *testing.T) {
+    req := httptest.NewRequest(http.MethodPost, "/items", strings.NewReader(`{"name":"Tea","price":1.5}`))
+    rec := httptest.NewRecorder()
+
+    createItem(rec, req)
+
+    if rec.Code != http.StatusCreated {
+        t.Fatalf("status = %d; want %d", rec.Code, http.StatusCreated)
+    }
+}
+```
+:::

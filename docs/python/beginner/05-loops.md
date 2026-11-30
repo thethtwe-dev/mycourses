@@ -121,3 +121,65 @@ for row in range(1, 4):
 2. **FizzBuzz:** print 1 to 50, but print `Fizz` for multiples of 3, `Buzz` for multiples of 5, and `FizzBuzz` for multiples of both.
 3. Write a number-guessing game: pick a secret number with `import random; secret = random.randint(1, 100)` and let the user guess until they get it, printing "too high" or "too low".
 4. Print a right triangle of `*` with height `n`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+total = 0
+for n in range(1, 101):
+    total += n
+print(total)          # 5050
+
+print(sum(range(1, 101)))   # the built-in way
+```
+:::
+
+::: details Solution 2
+```python
+for n in range(1, 51):
+    if n % 15 == 0:          # check "both" first!
+        print("FizzBuzz")
+    elif n % 3 == 0:
+        print("Fizz")
+    elif n % 5 == 0:
+        print("Buzz")
+    else:
+        print(n)
+```
+:::
+
+::: details Solution 3
+<!-- check: skip -->
+```python
+import random
+
+secret = random.randint(1, 100)
+tries = 0
+
+while True:
+    guess = int(input("Your guess (1-100): "))
+    tries += 1
+    if guess < secret:
+        print("Too low")
+    elif guess > secret:
+        print("Too high")
+    else:
+        print(f"Correct! You needed {tries} tries.")
+        break
+```
+:::
+
+::: details Solution 4
+```python
+n = 4
+for i in range(1, n + 1):
+    print("*" * i)
+# *
+# **
+# ***
+# ****
+```
+:::

@@ -113,9 +113,17 @@ def skipped(b: Block) -> bool:
 # ───────────────────────────── Python ─────────────────────────────
 
 PY_RUNNER = r'''
-import builtins, io, itertools, contextlib, json, sys, traceback, __main__
-_answers = itertools.cycle(["5", "yes", "q", "y"])
-builtins.input = lambda prompt="": next(_answers)
+import builtins, io, contextlib, json, sys, traceback, __main__
+def _fake_input(prompt=""):
+    p = str(prompt).lower()
+    if "done" in p:
+        return "done"
+    if "(q" in p or "quit" in p:
+        return "q"
+    if "yes" in p:
+        return "yes"
+    return "5"
+builtins.input = _fake_input
 _blocks = json.load(open(sys.argv[1], encoding="utf-8"))
 _failed = 0
 for _b in _blocks:
@@ -233,12 +241,31 @@ def go_build(code: str, workdir: Path) -> list[str]:
     ]
 
 
+def go_build_exact(code: str, workdir: Path) -> list[str]:
+    workdir.mkdir(parents=True, exist_ok=True)
+    (workdir / "go.mod").write_text("module snippet\n\ngo 1.24\n")
+    (workdir / "main.go").write_text(code)
+    r = subprocess.run(["go", "vet", "."], cwd=workdir, capture_output=True, text=True)
+    if r.returncode == 0:
+        return []
+    return [l for l in (r.stdout + r.stderr).splitlines() if not l.startswith("#")] or ["go vet failed"]
+
+
 def check_go(path: Path, blocks: list[Block], tmp: Path) -> list[str]:
     errors = []
     for n, b in enumerate(blocks):
         if b.lang != "go" or skipped(b) or b.filename:
             continue
         if any(e in b.code for e in EXTERNAL):
+            continue
+        if re.search(r"^package main\b", b.code, re.M) and "func main()" in b.code:
+            # a complete program: compile it exactly as written (strict)
+            errs = go_build_exact(b.code, tmp / f"go{n}")
+            if "error" in b.flags:
+                if not errs:
+                    errors.append(f"  line {b.line}: expected a compile error")
+            else:
+                errors += [f"  line {b.line}: {e}" for e in errs[:5]]
             continue
         decls, stmts = split_go(b.code)
         decls = [re.sub(r"^func main\(\)", "func main_()", d) for d in decls]

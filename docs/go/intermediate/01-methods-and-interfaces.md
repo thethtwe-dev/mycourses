@@ -177,3 +177,116 @@ WriteReport(os.Stdout, []string{"a", "b"})
 1. Add a `Triangle` type to the `Shape` example and print the total area of all shapes.
 2. Give a `Money` type (amount in cents) a `String()` method that prints `"$12.34"`.
 3. Define a `Notifier` interface with `Notify(msg string) error` and implement `EmailNotifier` and `SMSNotifier`. Write `notifyAll(ns []Notifier, msg string)`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import (
+    "fmt"
+    "math"
+)
+
+type Shape interface {
+    Area() float64
+}
+
+type Rectangle struct{ W, H float64 }
+type Circle struct{ R float64 }
+type Triangle struct{ A, B, C float64 } // side lengths
+
+func (r Rectangle) Area() float64 { return r.W * r.H }
+func (c Circle) Area() float64    { return math.Pi * c.R * c.R }
+
+func (t Triangle) Area() float64 { // Heron's formula
+    s := (t.A + t.B + t.C) / 2
+    return math.Sqrt(s * (s - t.A) * (s - t.B) * (s - t.C))
+}
+
+func main() {
+    shapes := []Shape{Rectangle{3, 4}, Circle{1}, Triangle{3, 4, 5}}
+    total := 0.0
+    for _, s := range shapes {
+        total += s.Area()
+    }
+    fmt.Printf("total area: %.2f\n", total) // 12 + 3.14 + 6 = 21.14
+}
+```
+:::
+
+::: details Solution 2
+```go
+package main
+
+import "fmt"
+
+type Money int64 // cents
+
+func (m Money) String() string {
+    sign := ""
+    if m < 0 {
+        sign, m = "-", -m
+    }
+    return fmt.Sprintf("%s$%d.%02d", sign, m/100, m%100)
+}
+
+func main() {
+    fmt.Println(Money(1234)) // $12.34
+    fmt.Println(Money(5))    // $0.05
+    fmt.Println(Money(-250)) // -$2.50
+}
+```
+:::
+
+::: details Solution 3
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+)
+
+type Notifier interface {
+    Notify(msg string) error
+}
+
+type EmailNotifier struct{ Address string }
+type SMSNotifier struct{ Phone string }
+
+func (e EmailNotifier) Notify(msg string) error {
+    fmt.Printf("📧 to %s: %s\n", e.Address, msg)
+    return nil
+}
+
+func (s SMSNotifier) Notify(msg string) error {
+    if len(msg) > 160 {
+        return errors.New("SMS too long")
+    }
+    fmt.Printf("📱 to %s: %s\n", s.Phone, msg)
+    return nil
+}
+
+func notifyAll(ns []Notifier, msg string) error {
+    var errs []error
+    for _, n := range ns {
+        if err := n.Notify(msg); err != nil {
+            errs = append(errs, err)
+        }
+    }
+    return errors.Join(errs...) // nil if there were no errors
+}
+
+func main() {
+    err := notifyAll([]Notifier{
+        EmailNotifier{"su@example.com"},
+        SMSNotifier{"09-123456"},
+    }, "Your order has shipped")
+    fmt.Println("errors:", err)
+}
+```
+:::

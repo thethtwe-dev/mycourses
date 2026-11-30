@@ -128,3 +128,46 @@ print(fib(80))   # instant, thanks to caching
 1. Sort a list of products (dicts with `name`, `price`, `rating`) by rating (high → low), then by price (low → high).
 2. Write `compose(f, g)` that returns a new function computing `f(g(x))`.
 3. Write `make_counter()` that returns a function; each call returns the next number (1, 2, 3...). Hint: `nonlocal`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+products = [
+    {"name": "Tea", "price": 1500, "rating": 4.5},
+    {"name": "Coffee", "price": 3000, "rating": 4.8},
+    {"name": "Juice", "price": 2000, "rating": 4.5},
+]
+ordered = sorted(products, key=lambda p: (-p["rating"], p["price"]))
+print([p["name"] for p in ordered])   # ['Coffee', 'Tea', 'Juice']
+```
+:::
+
+::: details Solution 2
+```python
+def compose(f, g):
+    return lambda x: f(g(x))
+
+add_one = lambda x: x + 1
+double = lambda x: x * 2
+print(compose(add_one, double)(5))   # add_one(double(5)) = 11
+print(compose(double, add_one)(5))   # double(add_one(5)) = 12
+```
+:::
+
+::: details Solution 3
+```python
+def make_counter():
+    count = 0
+    def counter():
+        nonlocal count      # modify the outer variable instead of creating a new one
+        count += 1
+        return count
+    return counter
+
+c = make_counter()
+print(c(), c(), c())   # 1 2 3
+```
+:::

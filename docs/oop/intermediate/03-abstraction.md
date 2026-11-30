@@ -171,3 +171,176 @@ def register(email, password):
 1. Create an abstract `Shape` ABC with abstract `area()` and `perimeter()` and a concrete `describe()` that uses both.
 2. Define a `Cache` protocol/interface with `get` and `set`, implement an in-memory version and an "expiring" version that forgets keys after N seconds.
 3. Write a `NotificationService` that depends on a `Sender` interface, and test it with a fake sender that records messages in a list.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self) -> float: ...
+
+    @abstractmethod
+    def perimeter(self) -> float: ...
+
+    def describe(self) -> str:            # concrete method built on the abstract ones
+        return f"{type(self).__name__}: area={self.area():.2f}, perimeter={self.perimeter():.2f}"
+
+class Rectangle(Shape):
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+    def area(self):
+        return self.w * self.h
+    def perimeter(self):
+        return 2 * (self.w + self.h)
+
+assert Rectangle(3, 4).describe() == "Rectangle: area=12.00, perimeter=14.00"
+```
+:::
+
+:::: details Solution 2
+::: code-group
+```python [Python]
+import time
+from typing import Any, Protocol
+
+class Cache(Protocol):
+    def get(self, key: str) -> Any | None: ...
+    def set(self, key: str, value: Any) -> None: ...
+
+class MemoryCache:
+    def __init__(self):
+        self._data = {}
+    def get(self, key):
+        return self._data.get(key)
+    def set(self, key, value):
+        self._data[key] = value
+
+class ExpiringCache:
+    def __init__(self, ttl_seconds: float, clock=time.monotonic):
+        self.ttl = ttl_seconds
+        self.clock = clock                # injectable → easy to test
+        self._data = {}
+
+    def set(self, key, value):
+        self._data[key] = (value, self.clock() + self.ttl)
+
+    def get(self, key):
+        item = self._data.get(key)
+        if item is None:
+            return None
+        value, expires = item
+        if self.clock() >= expires:
+            del self._data[key]
+            return None
+        return value
+
+now = [0.0]
+c = ExpiringCache(10, clock=lambda: now[0])
+c.set("token", "abc")
+assert c.get("token") == "abc"
+now[0] = 11                               # time travel
+assert c.get("token") is None
+```
+
+```go [Go]
+type Cache interface {
+    Get(key string) (string, bool)
+    Set(key, value string)
+}
+
+type entry struct {
+    value   string
+    expires time.Time
+}
+
+type ExpiringCache struct {
+    mu   sync.Mutex
+    ttl  time.Duration
+    data map[string]entry
+    now  func() time.Time // injectable clock
+}
+
+func NewExpiringCache(ttl time.Duration) *ExpiringCache {
+    return &ExpiringCache{ttl: ttl, data: map[string]entry{}, now: time.Now}
+}
+
+func (c *ExpiringCache) Set(key, value string) {
+    c.mu.Lock()
+    defer c.mu.Unlock()
+    c.data[key] = entry{value, c.now().Add(c.ttl)}
+}
+
+func (c *ExpiringCache) Get(key string) (string, bool) {
+    c.mu.Lock()
+    defer c.mu.Unlock()
+    e, ok := c.data[key]
+    if !ok || !c.now().Before(e.expires) {
+        delete(c.data, key)
+        return "", false
+    }
+    return e.value, true
+}
+```
+:::
+::::
+
+:::: details Solution 3
+::: code-group
+```python [Python]
+from typing import Protocol
+
+class Sender(Protocol):
+    def send(self, to: str, message: str) -> None: ...
+
+class NotificationService:
+    def __init__(self, sender: Sender):
+        self.sender = sender
+
+    def welcome(self, user_email: str) -> None:
+        self.sender.send(user_email, "Welcome aboard! 🎉")
+
+class FakeSender:
+    def __init__(self):
+        self.sent = []
+    def send(self, to, message):
+        self.sent.append((to, message))
+
+fake = FakeSender()
+NotificationService(fake).welcome("su@example.com")
+assert fake.sent == [("su@example.com", "Welcome aboard! 🎉")]
+```
+
+```go [Go]
+type Sender interface {
+    Send(to, message string) error
+}
+
+type NotificationService struct{ sender Sender }
+
+func (s NotificationService) Welcome(email string) error {
+    return s.sender.Send(email, "Welcome aboard! 🎉")
+}
+
+// in notification_test.go
+type fakeSender struct{ sent []string }
+
+func (f *fakeSender) Send(to, msg string) error {
+    f.sent = append(f.sent, to+": "+msg)
+    return nil
+}
+
+func TestWelcome(t *testing.T) {
+    fake := &fakeSender{}
+    NotificationService{fake}.Welcome("su@example.com")
+    if len(fake.sent) != 1 {
+        t.Fatalf("sent %d messages; want 1", len(fake.sent))
+    }
+}
+```
+:::
+::::

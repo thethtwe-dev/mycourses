@@ -168,3 +168,130 @@ Use them only for request-scoped data that crosses API boundaries (trace IDs, au
 1. Write `fetchWithTimeout(url string, d time.Duration)` that cancels the HTTP request if it takes longer than `d`.
 2. Start 5 workers that print messages until the program receives Ctrl+C, then stop them all cleanly.
 3. Write middleware-style code that adds a random request ID to a context and logs it in a deeper function.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "io"
+    "net/http"
+    "time"
+)
+
+func fetchWithTimeout(url string, d time.Duration) ([]byte, error) {
+    ctx, cancel := context.WithTimeout(context.Background(), d)
+    defer cancel()
+
+    req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+    if err != nil {
+        return nil, err
+    }
+    resp, err := http.DefaultClient.Do(req)
+    if err != nil {
+        return nil, fmt.Errorf("fetch %s: %w", url, err) // wraps context.DeadlineExceeded on timeout
+    }
+    defer resp.Body.Close()
+    return io.ReadAll(resp.Body)
+}
+
+func main() {
+    _, err := fetchWithTimeout("https://example.com", 10*time.Millisecond)
+    fmt.Println(err)
+}
+```
+:::
+
+::: details Solution 2
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+    "os/signal"
+    "sync"
+    "syscall"
+    "time"
+)
+
+func worker(ctx context.Context, id int, wg *sync.WaitGroup) {
+    defer wg.Done()
+    ticker := time.NewTicker(500 * time.Millisecond)
+    defer ticker.Stop()
+    for {
+        select {
+        case <-ctx.Done():
+            fmt.Printf("worker %d: stopping\n", id)
+            return
+        case <-ticker.C:
+            fmt.Printf("worker %d: working\n", id)
+        }
+    }
+}
+
+func main() {
+    ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+    defer stop()
+
+    var wg sync.WaitGroup
+    for id := 1; id <= 5; id++ {
+        wg.Add(1)
+        go worker(ctx, id, &wg)
+    }
+
+    <-ctx.Done() // wait for Ctrl+C
+    wg.Wait()    // wait for every worker to finish cleanly
+    fmt.Println("all workers stopped")
+}
+```
+:::
+
+::: details Solution 3
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "log"
+    "math/rand/v2"
+)
+
+type ctxKey string
+
+const requestIDKey ctxKey = "request-id"
+
+func withRequestID(ctx context.Context) context.Context {
+    id := fmt.Sprintf("%08x", rand.Uint32())
+    return context.WithValue(ctx, requestIDKey, id)
+}
+
+func requestID(ctx context.Context) string {
+    if id, ok := ctx.Value(requestIDKey).(string); ok {
+        return id
+    }
+    return "unknown"
+}
+
+func saveOrder(ctx context.Context, item string) {
+    log.Printf("[%s] saving order for %s", requestID(ctx), item) // deep inside the call chain
+}
+
+func handleRequest(ctx context.Context, item string) {
+    saveOrder(ctx, item)
+}
+
+func main() {
+    ctx := withRequestID(context.Background()) // "middleware" step
+    handleRequest(ctx, "coffee")
+}
+```
+:::

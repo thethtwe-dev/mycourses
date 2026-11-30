@@ -325,3 +325,136 @@ SOLID is a set of **guidelines**, not laws. A 50-line script doesn't need five i
 1. Find a class in one of your projects that has more than one reason to change. Split it.
 2. Refactor a shipping-cost function full of `if carrier == ...` branches using the Open/Closed Principle.
 3. Write a `UserService` that sends a welcome message through a `Notifier` interface. Test it with a fake notifier.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1 — how to approach it
+Ask "**who** would ask me to change this class?" for each method. If the answers are different people or teams (e.g. the accountant for tax rules, the designer for HTML output, the ops team for storage), each group's code belongs in its own class.
+
+Typical split for a `User` class that does too much:
+
+| Before (one class) | After |
+|---|---|
+| `validate_email()` | `EmailValidator` |
+| `hash_password()` | `PasswordHasher` |
+| `save_to_db()` | `UserRepository` |
+| `send_welcome_email()` | `WelcomeMailer` |
+| `name`, `email` | `User` (just the data and its rules) |
+:::
+
+:::: details Solution 2
+::: code-group
+```python [Python]
+from typing import Protocol
+
+# ❌ before
+def shipping_cost_v1(carrier, weight_kg):
+    if carrier == "post":
+        return 2000 + 500 * weight_kg
+    elif carrier == "express":
+        return 5000 + 800 * weight_kg
+    elif carrier == "pickup":
+        return 0
+    raise ValueError(carrier)
+
+# ✅ after — add a carrier by adding a class, not by editing a function
+class Carrier(Protocol):
+    def cost(self, weight_kg: float) -> float: ...
+
+class Post:
+    def cost(self, weight_kg): return 2000 + 500 * weight_kg
+
+class Express:
+    def cost(self, weight_kg): return 5000 + 800 * weight_kg
+
+class Pickup:
+    def cost(self, weight_kg): return 0
+
+CARRIERS: dict[str, Carrier] = {"post": Post(), "express": Express(), "pickup": Pickup()}
+
+def shipping_cost(carrier: str, weight_kg: float) -> float:
+    return CARRIERS[carrier].cost(weight_kg)
+
+assert shipping_cost("express", 2) == shipping_cost_v1("express", 2) == 6600
+```
+
+```go [Go]
+type Carrier interface {
+    Cost(weightKg float64) float64
+}
+
+type Post struct{}
+type Express struct{}
+type Pickup struct{}
+
+func (Post) Cost(w float64) float64    { return 2000 + 500*w }
+func (Express) Cost(w float64) float64 { return 5000 + 800*w }
+func (Pickup) Cost(float64) float64    { return 0 }
+
+var carriers = map[string]Carrier{"post": Post{}, "express": Express{}, "pickup": Pickup{}}
+
+func ShippingCost(name string, w float64) (float64, error) {
+    c, ok := carriers[name]
+    if !ok {
+        return 0, fmt.Errorf("unknown carrier %q", name)
+    }
+    return c.Cost(w), nil
+}
+```
+:::
+::::
+
+:::: details Solution 3
+::: code-group
+```python [Python]
+from typing import Protocol
+
+class Notifier(Protocol):
+    def notify(self, to: str, message: str) -> None: ...
+
+class UserService:
+    def __init__(self, notifier: Notifier):
+        self.notifier = notifier
+        self.users = []
+
+    def register(self, email: str) -> None:
+        self.users.append(email)
+        self.notifier.notify(email, "Welcome!")
+
+class FakeNotifier:
+    def __init__(self):
+        self.calls = []
+    def notify(self, to, message):
+        self.calls.append((to, message))
+
+fake = FakeNotifier()
+UserService(fake).register("su@example.com")
+assert fake.calls == [("su@example.com", "Welcome!")]
+```
+
+```go [Go]
+type Notifier interface {
+    Notify(to, message string) error
+}
+
+type UserService struct {
+    notifier Notifier
+    users    []string
+}
+
+func (s *UserService) Register(email string) error {
+    s.users = append(s.users, email)
+    return s.notifier.Notify(email, "Welcome!")
+}
+
+type fakeNotifier struct{ calls []string }
+
+func (f *fakeNotifier) Notify(to, msg string) error {
+    f.calls = append(f.calls, to)
+    return nil
+}
+```
+:::
+::::

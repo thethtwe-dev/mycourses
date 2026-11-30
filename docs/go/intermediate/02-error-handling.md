@@ -180,3 +180,106 @@ func safeRun(f func()) {
 1. Write `parsePort(s string) (int, error)` that returns a wrapped error for non-numbers and an error for values outside 1–65535.
 2. Create `ErrInsufficientFunds` and use `errors.Is` to detect it after wrapping it twice.
 3. Write a `validateUser` function that collects all problems with `errors.Join`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+package main
+
+import (
+    "fmt"
+    "strconv"
+)
+
+func parsePort(s string) (int, error) {
+    port, err := strconv.Atoi(s)
+    if err != nil {
+        return 0, fmt.Errorf("parse port %q: %w", s, err)
+    }
+    if port < 1 || port > 65535 {
+        return 0, fmt.Errorf("port %d out of range 1-65535", port)
+    }
+    return port, nil
+}
+
+func main() {
+    for _, s := range []string{"8080", "http", "70000"} {
+        p, err := parsePort(s)
+        fmt.Println(p, err)
+    }
+}
+```
+:::
+
+::: details Solution 2
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+)
+
+var ErrInsufficientFunds = errors.New("insufficient funds")
+
+func withdraw(balance, amount int) error {
+    if amount > balance {
+        return fmt.Errorf("withdraw %d: %w", amount, ErrInsufficientFunds)
+    }
+    return nil
+}
+
+func checkout(balance, total int) error {
+    if err := withdraw(balance, total); err != nil {
+        return fmt.Errorf("checkout failed: %w", err)
+    }
+    return nil
+}
+
+func main() {
+    err := checkout(100, 500)
+    fmt.Println(err) // checkout failed: withdraw 500: insufficient funds
+    fmt.Println(errors.Is(err, ErrInsufficientFunds)) // true — found through 2 layers
+}
+```
+:::
+
+::: details Solution 3
+```go
+package main
+
+import (
+    "errors"
+    "fmt"
+    "strings"
+)
+
+type User struct {
+    Name  string
+    Email string
+    Age   int
+}
+
+func validateUser(u User) error {
+    var errs []error
+    if strings.TrimSpace(u.Name) == "" {
+        errs = append(errs, errors.New("name is required"))
+    }
+    if !strings.Contains(u.Email, "@") {
+        errs = append(errs, fmt.Errorf("email %q is invalid", u.Email))
+    }
+    if u.Age < 13 {
+        errs = append(errs, errors.New("must be at least 13 years old"))
+    }
+    return errors.Join(errs...)
+}
+
+func main() {
+    fmt.Println(validateUser(User{Email: "nope", Age: 10}))
+    fmt.Println(validateUser(User{Name: "Su", Email: "su@mail.com", Age: 20})) // <nil>
+}
+```
+:::

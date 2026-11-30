@@ -109,3 +109,49 @@ A short script often needs only functions. Use objects when you have **data with
 
 1. Think of an app you use daily (e.g. a food delivery app). List 4 objects it might have, with 2 attributes and 2 methods each.
 2. Rewrite this procedural code as a class/struct with methods: a `rectangle` with `width`, `height`, `area()` and `perimeter()`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1 — a food delivery app
+| Object | Attributes | Methods |
+|---|---|---|
+| `Customer` | name, address | `place_order()`, `rate_rider()` |
+| `Restaurant` | name, menu | `accept_order()`, `mark_ready()` |
+| `Order` | items, status | `add_item()`, `total()` |
+| `Rider` | name, location | `pick_up()`, `deliver()` |
+
+There's no single right answer — what matters is grouping **data** with the **behaviour** that uses it.
+:::
+
+:::: details Solution 2
+::: code-group
+```python [Python]
+class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+    def perimeter(self):
+        return 2 * (self.width + self.height)
+
+r = Rectangle(3, 4)
+assert r.area() == 12 and r.perimeter() == 14
+```
+
+```go [Go]
+type Rectangle struct {
+    Width, Height float64
+}
+
+func (r Rectangle) Area() float64      { return r.Width * r.Height }
+func (r Rectangle) Perimeter() float64 { return 2 * (r.Width + r.Height) }
+
+// Rectangle{3, 4}.Area() → 12
+```
+:::
+::::

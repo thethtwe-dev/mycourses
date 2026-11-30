@@ -131,3 +131,69 @@ Unlike C, Go doesn't allow `p++` on pointers. Go is also garbage-collected — y
 1. Write `swap(a, b *int)` that swaps two integers.
 2. Write a `Counter` struct and a function `increment(c *Counter)`. Call it 3 times and print the count.
 3. Write `resetScores(students []Student)` that sets every student's score to 0. Does it need a pointer? Try it and explain why.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```go
+func swap(a, b *int) {
+    *a, *b = *b, *a
+}
+
+// x, y := 1, 2
+// swap(&x, &y)  → x == 2, y == 1
+```
+:::
+
+::: details Solution 2
+```go
+package main
+
+import "fmt"
+
+type Counter struct {
+    Count int
+}
+
+func increment(c *Counter) {
+    c.Count++
+}
+
+func main() {
+    c := Counter{}
+    increment(&c)
+    increment(&c)
+    increment(&c)
+    fmt.Println(c.Count) // 3
+}
+```
+:::
+
+::: details Solution 3
+```go
+type Student struct {
+    Name  string
+    Score int
+}
+
+func resetScores(students []Student) {
+    for i := range students {
+        students[i].Score = 0 // modify through the index
+    }
+}
+```
+
+It does **not** need a pointer to the slice: a slice header contains a pointer to the underlying array, so the function changes the caller's elements.
+
+But beware — this version does **nothing**:
+
+```go
+func resetScoresWrong(students []Student) {
+    for _, s := range students {
+        s.Score = 0 // s is a COPY of each element
+    }
+}
+```
+:::

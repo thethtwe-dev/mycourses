@@ -212,3 +212,151 @@ func main() {
 1. Add a `Triangle` to the shapes example (use Heron's formula) and check `total_area` still works without changes.
 2. Create a `Logger` interface with `log(message)` and implement `ConsoleLogger`, `FileLogger` and a `MultiLogger` that forwards to several loggers.
 3. Create an `Exporter` interface with `export(data) -> str` and implement `JSONExporter` and `CSVExporter` for a list of products.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1
+::: code-group
+```python [Python]
+import math
+
+class Triangle:
+    def __init__(self, a, b, c):
+        self.a, self.b, self.c = a, b, c
+
+    def area(self):                       # Heron's formula
+        s = (self.a + self.b + self.c) / 2
+        return math.sqrt(s * (s - self.a) * (s - self.b) * (s - self.c))
+
+# total_area() from the lesson works without any change:
+assert abs(total_area([Square(2), Triangle(3, 4, 5)]) - 10) < 1e-9
+```
+
+```go [Go]
+type Triangle struct{ A, B, C float64 }
+
+func (t Triangle) Area() float64 {
+    s := (t.A + t.B + t.C) / 2
+    return math.Sqrt(s * (s - t.A) * (s - t.B) * (s - t.C))
+}
+
+// TotalArea([]Shape{Square{2}, Triangle{3, 4, 5}}) → 10
+```
+:::
+::::
+
+:::: details Solution 2
+::: code-group
+```python [Python]
+class ConsoleLogger:
+    def log(self, message):
+        print(f"[console] {message}")
+
+class FileLogger:
+    def __init__(self, path):
+        self.path = path
+
+    def log(self, message):
+        with open(self.path, "a", encoding="utf-8") as f:
+            f.write(message + "\n")
+
+class MultiLogger:
+    def __init__(self, *loggers):
+        self.loggers = loggers
+
+    def log(self, message):
+        for logger in self.loggers:
+            logger.log(message)
+
+class ListLogger:                         # handy for tests
+    def __init__(self):
+        self.messages = []
+    def log(self, message):
+        self.messages.append(message)
+
+memory = ListLogger()
+MultiLogger(ConsoleLogger(), memory).log("server started")
+assert memory.messages == ["server started"]
+```
+
+```go [Go]
+type Logger interface{ Log(msg string) }
+
+type ConsoleLogger struct{}
+
+func (ConsoleLogger) Log(msg string) { fmt.Println("[console]", msg) }
+
+type FileLogger struct{ File *os.File }
+
+func (f FileLogger) Log(msg string) { fmt.Fprintln(f.File, msg) }
+
+type MultiLogger []Logger
+
+func (m MultiLogger) Log(msg string) {
+    for _, l := range m {
+        l.Log(msg)
+    }
+}
+
+// MultiLogger{ConsoleLogger{}, FileLogger{f}}.Log("server started")
+```
+:::
+::::
+
+:::: details Solution 3
+::: code-group
+```python [Python]
+import csv
+import io
+import json
+
+class JSONExporter:
+    def export(self, data):
+        return json.dumps(data, ensure_ascii=False)
+
+class CSVExporter:
+    def export(self, data):
+        buf = io.StringIO()
+        writer = csv.DictWriter(buf, fieldnames=list(data[0].keys()))
+        writer.writeheader()
+        writer.writerows(data)
+        return buf.getvalue()
+
+products = [{"name": "Tea", "price": 1500}, {"name": "Coffee", "price": 3000}]
+for exporter in (JSONExporter(), CSVExporter()):
+    print(exporter.export(products))
+assert CSVExporter().export(products).splitlines()[0] == "name,price"
+```
+
+```go [Go]
+type Product struct {
+    Name  string  `json:"name"`
+    Price float64 `json:"price"`
+}
+
+type Exporter interface {
+    Export(ps []Product) (string, error)
+}
+
+type JSONExporter struct{}
+
+func (JSONExporter) Export(ps []Product) (string, error) {
+    b, err := json.Marshal(ps)
+    return string(b), err
+}
+
+type CSVExporter struct{}
+
+func (CSVExporter) Export(ps []Product) (string, error) {
+    var sb strings.Builder
+    sb.WriteString("name,price\n")
+    for _, p := range ps {
+        fmt.Fprintf(&sb, "%s,%g\n", p.Name, p.Price)
+    }
+    return sb.String(), nil
+}
+```
+:::
+::::

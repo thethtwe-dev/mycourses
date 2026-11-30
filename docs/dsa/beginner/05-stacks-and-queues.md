@@ -224,3 +224,194 @@ print(window_max([1, 3, -1, -3, 5, 3, 6, 7], 3))   # [3, 3, 5, 5, 6, 7]
 2. **Queue using two stacks:** implement `enqueue` and `dequeue` with only stack operations. What is the amortised cost?
 3. **Evaluate Reverse Polish Notation:** `["2", "1", "+", "3", "*"]` → 9.
 4. **Daily temperatures:** for each day, how many days until a warmer temperature? (Monotonic stack.)
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1 — Min stack
+::: code-group
+```python [Python]
+class MinStack:
+    def __init__(self):
+        self.stack = []
+        self.mins = []                     # mins[-1] is the current minimum
+
+    def push(self, x):
+        self.stack.append(x)
+        self.mins.append(min(x, self.mins[-1]) if self.mins else x)
+
+    def pop(self):
+        self.mins.pop()
+        return self.stack.pop()
+
+    def get_min(self):
+        return self.mins[-1]
+
+s = MinStack()
+for x in [5, 3, 7, 2]:
+    s.push(x)
+assert s.get_min() == 2
+s.pop()
+assert s.get_min() == 3
+```
+
+```go [Go]
+type MinStack struct {
+    stack, mins []int
+}
+
+func (s *MinStack) Push(x int) {
+    s.stack = append(s.stack, x)
+    if len(s.mins) > 0 {
+        x = min(x, s.mins[len(s.mins)-1])
+    }
+    s.mins = append(s.mins, x)
+}
+
+func (s *MinStack) Pop() int {
+    top := s.stack[len(s.stack)-1]
+    s.stack = s.stack[:len(s.stack)-1]
+    s.mins = s.mins[:len(s.mins)-1]
+    return top
+}
+
+func (s *MinStack) Min() int { return s.mins[len(s.mins)-1] }
+```
+:::
+::::
+
+:::: details Solution 2 — Queue using two stacks
+::: code-group
+```python [Python]
+class TwoStackQueue:
+    def __init__(self):
+        self.inbox, self.outbox = [], []
+
+    def enqueue(self, x):
+        self.inbox.append(x)
+
+    def dequeue(self):
+        if not self.outbox:                # refill only when empty
+            while self.inbox:
+                self.outbox.append(self.inbox.pop())
+        return self.outbox.pop()
+
+q = TwoStackQueue()
+for x in [1, 2, 3]:
+    q.enqueue(x)
+assert q.dequeue() == 1
+q.enqueue(4)
+assert [q.dequeue(), q.dequeue(), q.dequeue()] == [2, 3, 4]
+```
+
+```go [Go]
+type Queue struct{ in, out []int }
+
+func (q *Queue) Enqueue(x int) { q.in = append(q.in, x) }
+
+func (q *Queue) Dequeue() int {
+    if len(q.out) == 0 {
+        for len(q.in) > 0 {
+            n := len(q.in) - 1
+            q.out = append(q.out, q.in[n])
+            q.in = q.in[:n]
+        }
+    }
+    n := len(q.out) - 1
+    x := q.out[n]
+    q.out = q.out[:n]
+    return x
+}
+```
+:::
+**Amortised O(1):** each item is moved from `inbox` to `outbox` at most once, so n operations cost O(n) in total — even though a single `dequeue` can occasionally take O(n).
+::::
+
+:::: details Solution 3 — Reverse Polish Notation
+::: code-group
+```python [Python]
+def eval_rpn(tokens):
+    stack = []
+    ops = {
+        "+": lambda a, b: a + b,
+        "-": lambda a, b: a - b,
+        "*": lambda a, b: a * b,
+        "/": lambda a, b: int(a / b),      # truncate toward zero
+    }
+    for tok in tokens:
+        if tok in ops:
+            b, a = stack.pop(), stack.pop() # note the order!
+            stack.append(ops[tok](a, b))
+        else:
+            stack.append(int(tok))
+    return stack[0]
+
+assert eval_rpn(["2", "1", "+", "3", "*"]) == 9
+assert eval_rpn(["4", "13", "5", "/", "+"]) == 6
+```
+
+```go [Go]
+func evalRPN(tokens []string) int {
+    var st []int
+    for _, t := range tokens {
+        switch t {
+        case "+", "-", "*", "/":
+            b, a := st[len(st)-1], st[len(st)-2]
+            st = st[:len(st)-2]
+            var r int
+            switch t {
+            case "+":
+                r = a + b
+            case "-":
+                r = a - b
+            case "*":
+                r = a * b
+            case "/":
+                r = a / b // Go integer division already truncates toward zero
+            }
+            st = append(st, r)
+        default:
+            n, _ := strconv.Atoi(t)
+            st = append(st, n)
+        }
+    }
+    return st[0]
+}
+```
+:::
+::::
+
+:::: details Solution 4 — Daily temperatures
+::: code-group
+```python [Python]
+def daily_temperatures(temps):
+    answer = [0] * len(temps)
+    stack = []                             # indexes of days still waiting
+    for i, t in enumerate(temps):
+        while stack and temps[stack[-1]] < t:
+            j = stack.pop()
+            answer[j] = i - j
+        stack.append(i)
+    return answer
+
+assert daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73]) == [1, 1, 4, 2, 1, 1, 0, 0]
+```
+
+```go [Go]
+func dailyTemperatures(temps []int) []int {
+    answer := make([]int, len(temps))
+    var stack []int
+    for i, t := range temps {
+        for len(stack) > 0 && temps[stack[len(stack)-1]] < t {
+            j := stack[len(stack)-1]
+            stack = stack[:len(stack)-1]
+            answer[j] = i - j
+        }
+        stack = append(stack, i)
+    }
+    return answer
+}
+```
+:::
+::::

@@ -143,3 +143,119 @@ Write a failing test first → write just enough code to make it pass → clean 
 1. Write tests for your `is_palindrome` function, including empty strings and mixed case.
 2. Write a `BankAccount` class with `deposit` and `withdraw`, and tests that check balances and errors.
 3. Try TDD: write tests for `fizzbuzz(n)` first, then implement it.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+<!-- check: file=palindrome.py -->
+```python
+# palindrome.py
+def is_palindrome(text: str) -> bool:
+    cleaned = text.replace(" ", "").lower()
+    return cleaned == cleaned[::-1]
+```
+
+<!-- check: file=test_palindrome.py -->
+```python
+# test_palindrome.py
+import pytest
+from palindrome import is_palindrome
+
+@pytest.mark.parametrize("text, expected", [
+    ("", True),
+    ("a", True),
+    ("racecar", True),
+    ("Level", True),
+    ("Never odd or even", True),
+    ("hello", False),
+])
+def test_is_palindrome(text, expected):
+    assert is_palindrome(text) == expected
+```
+:::
+
+::: details Solution 2
+<!-- check: file=bank.py -->
+```python
+# bank.py
+class InsufficientFundsError(Exception):
+    pass
+
+class BankAccount:
+    def __init__(self, balance: float = 0):
+        self.balance = balance
+
+    def deposit(self, amount: float) -> None:
+        if amount <= 0:
+            raise ValueError("Deposit must be positive")
+        self.balance += amount
+
+    def withdraw(self, amount: float) -> None:
+        if amount > self.balance:
+            raise InsufficientFundsError("Not enough money")
+        self.balance -= amount
+```
+
+<!-- check: file=test_bank.py -->
+```python
+# test_bank.py
+import pytest
+from bank import BankAccount, InsufficientFundsError
+
+@pytest.fixture
+def account():
+    return BankAccount(100)
+
+def test_deposit_increases_balance(account):
+    account.deposit(50)
+    assert account.balance == 150
+
+def test_negative_deposit_raises(account):
+    with pytest.raises(ValueError):
+        account.deposit(-10)
+
+def test_withdraw_decreases_balance(account):
+    account.withdraw(30)
+    assert account.balance == 70
+
+def test_overdraw_raises_and_keeps_balance(account):
+    with pytest.raises(InsufficientFundsError):
+        account.withdraw(500)
+    assert account.balance == 100
+```
+:::
+
+::: details Solution 3
+Step 1 — write the tests first (they fail, because `fizzbuzz` doesn't exist yet):
+
+<!-- check: file=test_fizzbuzz.py -->
+```python
+# test_fizzbuzz.py
+import pytest
+from fizzbuzz import fizzbuzz
+
+@pytest.mark.parametrize("n, expected", [
+    (1, "1"), (2, "2"), (3, "Fizz"), (5, "Buzz"),
+    (6, "Fizz"), (10, "Buzz"), (15, "FizzBuzz"), (30, "FizzBuzz"),
+])
+def test_fizzbuzz(n, expected):
+    assert fizzbuzz(n) == expected
+```
+
+Step 2 — write just enough code to make them pass:
+
+<!-- check: file=fizzbuzz.py -->
+```python
+# fizzbuzz.py
+def fizzbuzz(n: int) -> str:
+    if n % 15 == 0:
+        return "FizzBuzz"
+    if n % 3 == 0:
+        return "Fizz"
+    if n % 5 == 0:
+        return "Buzz"
+    return str(n)
+```
+:::

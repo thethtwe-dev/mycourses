@@ -408,3 +408,208 @@ The order code just publishes `order_placed`. Adding SMS notifications later mea
 1. Build a `ShapeFactory` that creates shapes from strings like `"circle 5"` or `"rect 3 4"`.
 2. Write a `CachingRepository` decorator that wraps any repository and caches `get(id)` results.
 3. Add an Observer-based event system to a small game: when a player levels up, update the UI, play a sound and save progress — as three separate subscribers.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1
+::: code-group
+```python [Python]
+import math
+
+class Circle:
+    def __init__(self, r): self.r = r
+    def area(self): return math.pi * self.r ** 2
+
+class Rect:
+    def __init__(self, w, h): self.w, self.h = w, h
+    def area(self): return self.w * self.h
+
+class ShapeFactory:
+    _makers = {"circle": (Circle, 1), "rect": (Rect, 2)}
+
+    @classmethod
+    def create(cls, spec: str):
+        kind, *args = spec.split()
+        try:
+            maker, n_args = cls._makers[kind]
+        except KeyError:
+            raise ValueError(f"Unknown shape: {kind}") from None
+        if len(args) != n_args:
+            raise ValueError(f"{kind} needs {n_args} number(s)")
+        return maker(*map(float, args))
+
+assert ShapeFactory.create("rect 3 4").area() == 12
+assert round(ShapeFactory.create("circle 1").area(), 2) == 3.14
+```
+
+```go [Go]
+type Shape interface{ Area() float64 }
+
+type Circle struct{ R float64 }
+type Rect struct{ W, H float64 }
+
+func (c Circle) Area() float64 { return math.Pi * c.R * c.R }
+func (r Rect) Area() float64   { return r.W * r.H }
+
+func NewShape(spec string) (Shape, error) {
+    f := strings.Fields(spec)
+    if len(f) == 0 {
+        return nil, errors.New("empty spec")
+    }
+    nums := make([]float64, len(f)-1)
+    for i, s := range f[1:] {
+        n, err := strconv.ParseFloat(s, 64)
+        if err != nil {
+            return nil, err
+        }
+        nums[i] = n
+    }
+    switch {
+    case f[0] == "circle" && len(nums) == 1:
+        return Circle{nums[0]}, nil
+    case f[0] == "rect" && len(nums) == 2:
+        return Rect{nums[0], nums[1]}, nil
+    }
+    return nil, fmt.Errorf("bad shape spec %q", spec)
+}
+```
+:::
+::::
+
+:::: details Solution 2
+::: code-group
+```python [Python]
+class UserRepository:
+    def __init__(self):
+        self.db_calls = 0
+    def get(self, user_id):
+        self.db_calls += 1               # pretend this is a slow database query
+        return {"id": user_id, "name": f"user{user_id}"}
+
+class CachingRepository:
+    def __init__(self, inner):
+        self.inner = inner
+        self._cache = {}
+
+    def get(self, user_id):
+        if user_id not in self._cache:
+            self._cache[user_id] = self.inner.get(user_id)
+        return self._cache[user_id]
+
+    def __getattr__(self, name):         # forward everything else to the wrapped repo
+        return getattr(self.inner, name)
+
+repo = UserRepository()
+cached = CachingRepository(repo)
+cached.get(1); cached.get(1); cached.get(2)
+assert repo.db_calls == 2
+```
+
+```go [Go]
+type User struct {
+    ID   int
+    Name string
+}
+
+type Repository interface {
+    Get(id int) (User, error)
+}
+
+type CachingRepository struct {
+    inner Repository
+    mu    sync.Mutex
+    cache map[int]User
+}
+
+func NewCachingRepository(inner Repository) *CachingRepository {
+    return &CachingRepository{inner: inner, cache: map[int]User{}}
+}
+
+func (c *CachingRepository) Get(id int) (User, error) {
+    c.mu.Lock()
+    defer c.mu.Unlock()
+    if u, ok := c.cache[id]; ok {
+        return u, nil
+    }
+    u, err := c.inner.Get(id)
+    if err == nil {
+        c.cache[id] = u
+    }
+    return u, err
+}
+```
+:::
+::::
+
+:::: details Solution 3
+::: code-group
+```python [Python]
+from collections import defaultdict
+
+class EventBus:
+    def __init__(self):
+        self._subs = defaultdict(list)
+    def subscribe(self, event, handler):
+        self._subs[event].append(handler)
+    def publish(self, event, **data):
+        for handler in self._subs[event]:
+            handler(**data)
+
+class Player:
+    def __init__(self, name, bus):
+        self.name, self.level, self.xp, self.bus = name, 1, 0, bus
+
+    def gain_xp(self, amount):
+        self.xp += amount
+        while self.xp >= 100:
+            self.xp -= 100
+            self.level += 1
+            self.bus.publish("level_up", player=self)
+
+log = []
+bus = EventBus()
+bus.subscribe("level_up", lambda player: log.append(f"UI: level {player.level}!"))
+bus.subscribe("level_up", lambda player: log.append("Sound: fanfare.wav"))
+bus.subscribe("level_up", lambda player: log.append(f"Save: {player.name} L{player.level}"))
+
+Player("Aung", bus).gain_xp(150)
+assert log == ["UI: level 2!", "Sound: fanfare.wav", "Save: Aung L2"]
+```
+
+```go [Go]
+type Player struct {
+    Name      string
+    Level, XP int
+}
+
+type LevelUpHandler func(p *Player)
+
+type Game struct {
+    onLevelUp []LevelUpHandler
+}
+
+func (g *Game) OnLevelUp(h LevelUpHandler) { g.onLevelUp = append(g.onLevelUp, h) }
+
+func (g *Game) GainXP(p *Player, amount int) {
+    p.XP += amount
+    for p.XP >= 100 {
+        p.XP -= 100
+        p.Level++
+        for _, h := range g.onLevelUp {
+            h(p)
+        }
+    }
+}
+
+func setup() *Game {
+    g := &Game{}
+    g.OnLevelUp(func(p *Player) { fmt.Println("UI: level", p.Level) })
+    g.OnLevelUp(func(p *Player) { fmt.Println("Sound: fanfare.wav") })
+    g.OnLevelUp(func(p *Player) { fmt.Println("Save:", p.Name, p.Level) })
+    return g
+}
+```
+:::
+::::

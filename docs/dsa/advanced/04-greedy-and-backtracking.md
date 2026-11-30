@@ -339,3 +339,241 @@ func solveNQueens(n int) int {
 2. **Letter combinations of a phone number** (backtracking): `"23"` → `["ad","ae","af","bd",...]`.
 3. **Word search** (backtracking on a grid): does a word exist in a grid of letters, moving to adjacent cells?
 4. **Sudoku solver** (backtracking with pruning).
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+:::: details Solution 1 — Gas station
+::: code-group
+```python [Python]
+def can_complete_circuit(gas, cost):
+    if sum(gas) < sum(cost):
+        return -1                       # not enough fuel in total → impossible
+    start = tank = 0
+    for i in range(len(gas)):
+        tank += gas[i] - cost[i]
+        if tank < 0:                    # can't reach i+1 from `start` (or anywhere in between)
+            start = i + 1
+            tank = 0
+    return start
+
+assert can_complete_circuit([1, 2, 3, 4, 5], [3, 4, 5, 1, 2]) == 3
+assert can_complete_circuit([2, 3, 4], [3, 4, 3]) == -1
+```
+
+```go [Go]
+func canCompleteCircuit(gas, cost []int) int {
+    total, tank, start := 0, 0, 0
+    for i := range gas {
+        diff := gas[i] - cost[i]
+        total += diff
+        tank += diff
+        if tank < 0 {
+            start, tank = i+1, 0
+        }
+    }
+    if total < 0 {
+        return -1
+    }
+    return start
+}
+```
+:::
+O(n). The greedy insight: if you run out of fuel at station `i`, no station between `start` and `i` can be a valid start either.
+::::
+
+:::: details Solution 2 — Letter combinations of a phone number
+::: code-group
+```python [Python]
+KEYS = {"2": "abc", "3": "def", "4": "ghi", "5": "jkl",
+        "6": "mno", "7": "pqrs", "8": "tuv", "9": "wxyz"}
+
+def letter_combinations(digits):
+    if not digits:
+        return []
+    result, path = [], []
+
+    def backtrack(i):
+        if i == len(digits):
+            result.append("".join(path))
+            return
+        for ch in KEYS[digits[i]]:
+            path.append(ch)
+            backtrack(i + 1)
+            path.pop()
+
+    backtrack(0)
+    return result
+
+assert letter_combinations("23") == ["ad", "ae", "af", "bd", "be", "bf", "cd", "ce", "cf"]
+```
+
+```go [Go]
+func letterCombinations(digits string) []string {
+    keys := map[byte]string{'2': "abc", '3': "def", '4': "ghi", '5': "jkl",
+        '6': "mno", '7': "pqrs", '8': "tuv", '9': "wxyz"}
+    if digits == "" {
+        return nil
+    }
+    var result []string
+    path := make([]byte, 0, len(digits))
+    var backtrack func(i int)
+    backtrack = func(i int) {
+        if i == len(digits) {
+            result = append(result, string(path))
+            return
+        }
+        for _, ch := range []byte(keys[digits[i]]) {
+            path = append(path, ch)
+            backtrack(i + 1)
+            path = path[:len(path)-1]
+        }
+    }
+    backtrack(0)
+    return result
+}
+```
+:::
+::::
+
+:::: details Solution 3 — Word search
+::: code-group
+```python [Python]
+def exist(board, word):
+    rows, cols = len(board), len(board[0])
+
+    def dfs(r, c, i):
+        if i == len(word):
+            return True
+        if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[i]:
+            return False
+        board[r][c] = "#"                       # mark as used on this path
+        found = (dfs(r + 1, c, i + 1) or dfs(r - 1, c, i + 1) or
+                 dfs(r, c + 1, i + 1) or dfs(r, c - 1, i + 1))
+        board[r][c] = word[i]                   # undo (backtrack)
+        return found
+
+    return any(dfs(r, c, 0) for r in range(rows) for c in range(cols))
+
+board = [list("ABCE"), list("SFCS"), list("ADEE")]
+assert exist(board, "ABCCED")
+assert exist(board, "SEE")
+assert not exist(board, "ABCB")
+```
+
+```go [Go]
+func exist(board [][]byte, word string) bool {
+    rows, cols := len(board), len(board[0])
+    var dfs func(r, c, i int) bool
+    dfs = func(r, c, i int) bool {
+        if i == len(word) {
+            return true
+        }
+        if r < 0 || r >= rows || c < 0 || c >= cols || board[r][c] != word[i] {
+            return false
+        }
+        board[r][c] = '#'
+        found := dfs(r+1, c, i+1) || dfs(r-1, c, i+1) || dfs(r, c+1, i+1) || dfs(r, c-1, i+1)
+        board[r][c] = word[i]
+        return found
+    }
+    for r := range rows {
+        for c := range cols {
+            if dfs(r, c, 0) {
+                return true
+            }
+        }
+    }
+    return false
+}
+```
+:::
+::::
+
+:::: details Solution 4 — Sudoku solver
+::: code-group
+```python [Python]
+def solve_sudoku(board):
+    """board: 9×9 list of lists, 0 = empty. Solves in place; returns True if solved."""
+    rows = [set() for _ in range(9)]
+    cols = [set() for _ in range(9)]
+    boxes = [set() for _ in range(9)]
+    empty = []
+    for r in range(9):
+        for c in range(9):
+            v = board[r][c]
+            if v:
+                rows[r].add(v); cols[c].add(v); boxes[r // 3 * 3 + c // 3].add(v)
+            else:
+                empty.append((r, c))
+
+    def backtrack(k):
+        if k == len(empty):
+            return True
+        r, c = empty[k]
+        b = r // 3 * 3 + c // 3
+        for v in range(1, 10):
+            if v in rows[r] or v in cols[c] or v in boxes[b]:
+                continue                        # prune: breaks a rule already
+            board[r][c] = v
+            rows[r].add(v); cols[c].add(v); boxes[b].add(v)
+            if backtrack(k + 1):
+                return True
+            rows[r].remove(v); cols[c].remove(v); boxes[b].remove(v)
+        board[r][c] = 0
+        return False
+
+    return backtrack(0)
+
+puzzle = [
+    [5, 3, 0, 0, 7, 0, 0, 0, 0],
+    [6, 0, 0, 1, 9, 5, 0, 0, 0],
+    [0, 9, 8, 0, 0, 0, 0, 6, 0],
+    [8, 0, 0, 0, 6, 0, 0, 0, 3],
+    [4, 0, 0, 8, 0, 3, 0, 0, 1],
+    [7, 0, 0, 0, 2, 0, 0, 0, 6],
+    [0, 6, 0, 0, 0, 0, 2, 8, 0],
+    [0, 0, 0, 4, 1, 9, 0, 0, 5],
+    [0, 0, 0, 0, 8, 0, 0, 7, 9],
+]
+assert solve_sudoku(puzzle)
+assert all(sorted(row) == list(range(1, 10)) for row in puzzle)
+assert puzzle[0] == [5, 3, 4, 6, 7, 8, 9, 1, 2]
+```
+
+```go [Go]
+func solveSudoku(b *[9][9]int) bool {
+    for r := range 9 {
+        for c := range 9 {
+            if b[r][c] != 0 {
+                continue
+            }
+            for v := 1; v <= 9; v++ {
+                if canPlace(b, r, c, v) {
+                    b[r][c] = v
+                    if solveSudoku(b) {
+                        return true
+                    }
+                    b[r][c] = 0 // backtrack
+                }
+            }
+            return false // no value fits this cell
+        }
+    }
+    return true // no empty cells left
+}
+
+func canPlace(b *[9][9]int, r, c, v int) bool {
+    br, bc := r/3*3, c/3*3
+    for i := range 9 {
+        if b[r][i] == v || b[i][c] == v || b[br+i/3][bc+i%3] == v {
+            return false
+        }
+    }
+    return true
+}
+```
+:::
+Pruning (skipping values that already break a rule) is what makes this fast: a typical puzzle is solved in milliseconds instead of trying 9⁵¹ combinations.
+::::

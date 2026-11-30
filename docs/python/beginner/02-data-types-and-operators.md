@@ -105,3 +105,41 @@ Computers store decimals in binary, so some values are not exact. For money, use
 1. Ask the user for two numbers and print their sum, difference, product and quotient.
 2. Ask for a number of seconds and print it as `H hours M minutes S seconds` using `//` and `%`.
 3. Ask for a temperature in Celsius and convert it to Fahrenheit: `F = C * 9 / 5 + 32`.
+
+## Solutions
+
+Try each exercise on your own first — then open a solution to compare. There is usually more than one correct answer.
+
+::: details Solution 1
+```python
+a = float(input("First number: "))
+b = float(input("Second number: "))
+
+print("Sum:", a + b)
+print("Difference:", a - b)
+print("Product:", a * b)
+if b != 0:
+    print("Quotient:", a / b)
+else:
+    print("Quotient: cannot divide by zero")
+```
+:::
+
+::: details Solution 2
+```python
+total = int(input("Seconds: "))
+hours = total // 3600
+minutes = (total % 3600) // 60
+seconds = total % 60
+print(f"{hours} hours {minutes} minutes {seconds} seconds")
+# 3725 → 1 hours 2 minutes 5 seconds
+```
+:::
+
+::: details Solution 3
+```python
+c = float(input("Temperature in °C: "))
+f = c * 9 / 5 + 32
+print(f"{c}°C = {f:.1f}°F")
+```
+:::
