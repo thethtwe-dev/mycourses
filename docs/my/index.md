@@ -32,11 +32,16 @@ features:
     details: Class၊ encapsulation၊ inheritance နဲ့ composition၊ polymorphism၊ SOLID နဲ့ design pattern များ — ဥပမာတိုင်းကို Python နဲ့ Go နှစ်မျိုးလုံးနဲ့။
     link: /my/oop/
     linkText: စလေ့လာမယ်
+  - icon: 🧠
+    title: Data Structures & Algorithms
+    details: Big-O၊ hash table၊ linked list၊ tree၊ heap၊ graph၊ dynamic programming နဲ့ အခြားများ — Python နဲ့ Go အဖြေတွေနဲ့။
+    link: /my/dsa/
+    linkText: စလေ့လာမယ်
 ---
 
 ## မြန်မာဘာသာ ဗားရှင်းအကြောင်း
 
-Course တွေကို မြန်မာလို တဖြည်းဖြည်း ဘာသာပြန်နေဆဲ ဖြစ်ပါတယ်။ ဘာသာပြန်ပြီးတဲ့ course တွေက ဒီစာမျက်နှာနဲ့ အပေါ်က menu မှာ အလိုအလျောက် ပေါ်လာပါမယ်။ မပြန်ရသေးတဲ့ course တွေ (DSA, SQL, Git, REST APIs, Docker) ကို [English version](/) မှာ အခုပဲ ဖတ်လို့ရပါတယ်။
+Course တွေကို မြန်မာလို တဖြည်းဖြည်း ဘာသာပြန်နေဆဲ ဖြစ်ပါတယ်။ ဘာသာပြန်ပြီးတဲ့ course တွေက ဒီစာမျက်နှာနဲ့ အပေါ်က menu မှာ အလိုအလျောက် ပေါ်လာပါမယ်။ မပြန်ရသေးတဲ့ course တွေ (SQL, Git, REST APIs, Docker) ကို [English version](/) မှာ အခုပဲ ဖတ်လို့ရပါတယ်။
 
 **Code တွေကို ဘာသာမပြန်ထားပါဘူး။** Programming မှာ code၊ comment နဲ့ error message တွေက English နဲ့ပဲ ဖြစ်လေ့ရှိလို့ မူရင်းအတိုင်း ထားခဲ့ပါတယ်။ ဒါမှ တကယ့်လုပ်ငန်းခွင်မှာ တွေ့ရမယ့်ပုံစံနဲ့ တူမှာပါ။
 

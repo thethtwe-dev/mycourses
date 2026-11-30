@@ -14,7 +14,7 @@ Beginner-friendly programming courses, written in **English** first, with **Myan
 | 🐍 Python | 20 — basics → decorators, async, CLI project | [Read](https://thethtwe-dev.github.io/mycourses/python/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/python/) ✅ |
 | 🐹 Go | 19 — basics → concurrency, HTTP, REST API project | [Read](https://thethtwe-dev.github.io/mycourses/go/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/go/) ✅ |
 | 🧩 OOP | 10 — classes → SOLID, design patterns (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/oop/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/oop/) ✅ |
-| 🧠 DSA | 14 — Big-O → graphs, DP, backtracking (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/dsa/) | coming soon |
+| 🧠 DSA | 14 — Big-O → graphs, DP, backtracking (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/dsa/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/dsa/) ✅ |
 | 🗄️ SQL | 14 — queries, design, window functions, indexes, PostgreSQL, Python/Go | [Read](https://thethtwe-dev.github.io/mycourses/sql/) | coming soon |
 | 🌿 Git | 13 — commits, branches, rebase, PRs, recovery, GitHub Actions | [Read](https://thethtwe-dev.github.io/mycourses/git/) | coming soon |
 | 🔌 REST APIs | 12 — HTTP, REST design, auth, caching, security, FastAPI, URL shortener project | [Read](https://thethtwe-dev.github.io/mycourses/api/) | coming soon |
