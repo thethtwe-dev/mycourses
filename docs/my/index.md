@@ -4,7 +4,7 @@ layout: home
 hero:
   name: My Courses
   text: Programming ကို မြန်မာလို အဆင့်ဆင့် လေ့လာမယ်
-  tagline: အခြေခံကနေ အဆင့်မြင့်အထိ — သင်ခန်းစာတိုင်းမှာ လေ့ကျင့်ခန်းနဲ့ အဖြေတွေ ပါပါတယ်
+  tagline: Python၊ Go၊ OOP၊ DSA၊ SQL၊ Git၊ REST API နဲ့ Docker — အခြေခံကနေ အဆင့်မြင့်အထိ
   actions:
     - theme: brand
       text: Python စလေ့လာမယ်
@@ -52,11 +52,26 @@ features:
     details: Web ဘယ်လို အလုပ်လုပ်လဲ၊ သန့်ရှင်းတဲ့ REST API ဒီဇိုင်း၊ authentication၊ validation၊ caching နဲ့ security — ပြီးတော့ FastAPI နဲ့ တစ်ခု တည်ဆောက်ခြင်း။
     link: /my/api/
     linkText: စလေ့လာမယ်
+  - icon: 🐳
+    title: Docker & Deployment
+    details: Container၊ Dockerfile၊ Compose၊ Caddy နဲ့ HTTPS၊ CI/CD pipeline — app တစ်ခုကို laptop ကနေ internet ပေါ်အထိ တင်ခြင်း။
+    link: /my/docker/
+    linkText: စလေ့လာမယ်
 ---
 
-## မြန်မာဘာသာ ဗားရှင်းအကြောင်း
+## အကြံပြုထားတဲ့ လေ့လာရေး လမ်းကြောင်း
 
-Course တွေကို မြန်မာလို တဖြည်းဖြည်း ဘာသာပြန်နေဆဲ ဖြစ်ပါတယ်။ ဘာသာပြန်ပြီးတဲ့ course တွေက ဒီစာမျက်နှာနဲ့ အပေါ်က menu မှာ အလိုအလျောက် ပေါ်လာပါမယ်။ မပြန်ရသေးတဲ့ course တွေ (Docker) ကို [English version](/) မှာ အခုပဲ ဖတ်လို့ရပါတယ်။
+| အဆင့် | Course | Level |
+|---|---|---|
+| ၁ | [Python](/my/python/) **ဒါမှမဟုတ်** [Go](/my/go/) | 🌱 အခြေခံ |
+| ၂ | [Git & GitHub](/my/git/) | 🌱 အခြေခံ — ကိုယ့် code အတွက် Git စသုံးပါ |
+| ၃ | [OOP](/my/oop/) + [SQL](/my/sql/) | 🌱 အခြေခံ → 🌿 အလယ်အလတ် |
+| ၄ | [DSA](/my/dsa/) | 🌱 အခြေခံ → 🌿 အလယ်အလတ် |
+| ၅ | [HTTP & REST APIs](/my/api/) | 🌱 အခြေခံ → 🌿 အလယ်အလတ် |
+| ၆ | [Docker & Deployment](/my/docker/) | 🌱 အခြေခံ → 🌿 အလယ်အလတ် |
+| ၇ | 🌳 အဆင့်မြင့် အားလုံး — ပြီးရင် ကိုယ်ပိုင် project ကို တည်ဆောက်၊ test လုပ်ပြီး deploy လုပ်ပါ | 🌳 အဆင့်မြင့် |
+
+## မြန်မာဘာသာ ဗားရှင်းအကြောင်း
 
 **Code တွေကို ဘာသာမပြန်ထားပါဘူး။** Programming မှာ code၊ comment နဲ့ error message တွေက English နဲ့ပဲ ဖြစ်လေ့ရှိလို့ မူရင်းအတိုင်း ထားခဲ့ပါတယ်။ ဒါမှ တကယ့်လုပ်ငန်းခွင်မှာ တွေ့ရမယ့်ပုံစံနဲ့ တူမှာပါ။
 

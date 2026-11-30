@@ -71,7 +71,7 @@ Stateless ဖြစ်တာက web server တွေကို **scale** လု�
 
 ## နေရာတိုင်းမှာ HTTPS
 
-ရိုးရိုး HTTP က အရာအားလုံးကို — password တွေပါ — Wi-Fi တူတူသုံးတဲ့ ဘယ်သူမဆို ဖတ်လို့ရတဲ့ text အဖြစ် ပို့ပါတယ်။ **HTTPS** က TLS နဲ့ encrypt လုပ်ပါတယ်။ ဒီနေ့ site နဲ့ API တိုင်းက HTTPS ကို သုံးသင့်ပါတယ်၊ အခမဲ့ certificate တွေကို **Let's Encrypt** ကနေ ရပါတယ် (ဒါကို [Docker & Deployment](/docker/) course မှာ setup လုပ်ရပါမယ်)။
+ရိုးရိုး HTTP က အရာအားလုံးကို — password တွေပါ — Wi-Fi တူတူသုံးတဲ့ ဘယ်သူမဆို ဖတ်လို့ရတဲ့ text အဖြစ် ပို့ပါတယ်။ **HTTPS** က TLS နဲ့ encrypt လုပ်ပါတယ်။ ဒီနေ့ site နဲ့ API တိုင်းက HTTPS ကို သုံးသင့်ပါတယ်၊ အခမဲ့ certificate တွေကို **Let's Encrypt** ကနေ ရပါတယ် (ဒါကို [Docker & Deployment](/my/docker/) course မှာ setup လုပ်ရပါမယ်)။
 
 ## HTTP version များ
 

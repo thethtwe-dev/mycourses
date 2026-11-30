@@ -1,6 +1,6 @@
 # Project: URL Shortener API
 
-Test လုပ်ထားတဲ့ API အပြည့်အစုံ တစ်ခု တည်ဆောက်ကြရအောင်: bit.ly လို **URL shortener** တစ်ခုပါ။ တစ်ထိုင်တည်း ပြီးနိုင်လောက်အောင် သေးပေမဲ့ ဒီ course ထဲက အရာအားလုံးနီးပါးကို ထိပါတယ်: resource ဒီဇိုင်း၊ validation၊ status code၊ redirect၊ database၊ security စစ်ဆေးမှုနဲ့ test တွေ။ [Docker & Deployment](/docker/) course မှာ ဒီ app အတိအကျကို container ထဲ ထည့်ပြီး deploy လုပ်ရပါမယ်။
+Test လုပ်ထားတဲ့ API အပြည့်အစုံ တစ်ခု တည်ဆောက်ကြရအောင်: bit.ly လို **URL shortener** တစ်ခုပါ။ တစ်ထိုင်တည်း ပြီးနိုင်လောက်အောင် သေးပေမဲ့ ဒီ course ထဲက အရာအားလုံးနီးပါးကို ထိပါတယ်: resource ဒီဇိုင်း၊ validation၊ status code၊ redirect၊ database၊ security စစ်ဆေးမှုနဲ့ test တွေ။ [Docker & Deployment](/my/docker/) course မှာ ဒီ app အတိအကျကို container ထဲ ထည့်ပြီး deploy လုပ်ရပါမယ်။
 
 ## API ဒီဇိုင်း
 
@@ -326,4 +326,4 @@ curl -s localhost:8000/api/links/golang
 5. **PostgreSQL:** SQLite ကို PostgreSQL နဲ့ လဲပါ — Docker course ရဲ့ compose setup က တစ်ခု ပေးပါတယ်။
 6. **Go version:** `net/http` နဲ့ `database/sql` နဲ့ Go မှာ ပြန်ဆောက်ပြီး နှိုင်းယှဉ်ပါ။
 
-🎉 **ဂုဏ်ယူပါတယ် — HTTP & REST API Design course ကို ပြီးဆုံးသွားပါပြီ!** နောက်တစ်ဆင့်: ဒီ app ကို container ထဲ ထုပ်ပိုးပြီး [Docker & Deployment](/docker/) မှာ internet ပေါ် တင်ပါ။
+🎉 **ဂုဏ်ယူပါတယ် — HTTP & REST API Design course ကို ပြီးဆုံးသွားပါပြီ!** နောက်တစ်ဆင့်: ဒီ app ကို container ထဲ ထုပ်ပိုးပြီး [Docker & Deployment](/my/docker/) မှာ internet ပေါ် တင်ပါ။

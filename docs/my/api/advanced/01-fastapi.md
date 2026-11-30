@@ -274,7 +274,7 @@ async def weather(city: str):
 fastapi run shop.py --port 8000 --workers 4      # no auto-reload, several worker processes
 ```
 
-HTTPS ကို ကိုင်တွယ်တဲ့ reverse proxy နောက်မှာ ထားပါ — [Docker & Deployment](/docker/) course က ဘယ်လိုလုပ်လဲ ပြထားပါတယ်။
+HTTPS ကို ကိုင်တွယ်တဲ့ reverse proxy နောက်မှာ ထားပါ — [Docker & Deployment](/my/docker/) course က ဘယ်လိုလုပ်လဲ ပြထားပါတယ်။
 
 ::: info Go နဲ့ API တူတူ
 Go course ရဲ့ [Todo REST API project](/my/go/advanced/04-project-rest-api) က standard library တစ်ခုတည်းနဲ့ ညီမျှတဲ့ API ကို တည်ဆောက်ပါတယ် — နှစ်ခုကို နှိုင်းယှဉ်ကြည့်ပါ: Go က ပိုရှင်းလင်းတဲ့ ထိန်းချုပ်မှု ပေးပြီး FastAPI က validation နဲ့ docs တွေကို အလကား ပေးပါတယ်။

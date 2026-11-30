@@ -1,6 +1,6 @@
 # 📚 My Courses
 
-Beginner-friendly programming courses, written in **English** first, with **Myanmar (မြန်မာ)** versions added afterwards.
+Beginner-friendly programming courses, in **English** and **Myanmar (မြန်မာ)** — every course is available in both languages.
 
 🌐 **Site:** https://thethtwe-dev.github.io/mycourses/
 🇲🇲 **မြန်မာ version:** https://thethtwe-dev.github.io/mycourses/my/
@@ -18,7 +18,7 @@ Beginner-friendly programming courses, written in **English** first, with **Myan
 | 🗄️ SQL | 14 — queries, design, window functions, indexes, PostgreSQL, Python/Go | [Read](https://thethtwe-dev.github.io/mycourses/sql/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/sql/) ✅ |
 | 🌿 Git | 13 — commits, branches, rebase, PRs, recovery, GitHub Actions | [Read](https://thethtwe-dev.github.io/mycourses/git/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/git/) ✅ |
 | 🔌 REST APIs | 12 — HTTP, REST design, auth, caching, security, FastAPI, URL shortener project | [Read](https://thethtwe-dev.github.io/mycourses/api/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/api/) ✅ |
-| 🐳 Docker | 12 — containers, Dockerfiles, Compose, HTTPS, CI/CD, deploying the shortener | [Read](https://thethtwe-dev.github.io/mycourses/docker/) | coming soon |
+| 🐳 Docker | 12 — containers, Dockerfiles, Compose, HTTPS, CI/CD, deploying the shortener | [Read](https://thethtwe-dev.github.io/mycourses/docker/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/docker/) ✅ |
 
 Every course is split into **🌱 Beginner**, **🌿 Intermediate** and **🌳 Advanced** levels, and every exercise has a worked solution.
 
