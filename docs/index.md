@@ -4,7 +4,7 @@ layout: home
 hero:
   name: My Courses
   text: Learn programming step by step
-  tagline: Python, Go, OOP and Data Structures & Algorithms — from beginner to advanced
+  tagline: Python, Go, OOP, Data Structures & Algorithms and SQL — from beginner to advanced
   actions:
     - theme: brand
       text: Start with Python
@@ -37,6 +37,11 @@ features:
     details: Big-O, hash tables, linked lists, trees, heaps, graphs, dynamic programming and more — with Python and Go solutions.
     link: /dsa/
     linkText: Start learning
+  - icon: 🗄️
+    title: Databases & SQL
+    details: Query, design and optimise relational databases — SQLite to PostgreSQL, joins, window functions, indexes, transactions, and using SQL from Python and Go.
+    link: /sql/
+    linkText: Start learning
 ---
 
 ## Suggested learning path
@@ -45,9 +50,10 @@ features:
 |---|---|---|
 | 1 | [Python](/python/) **or** [Go](/go/) | 🌱 Beginner |
 | 2 | [OOP](/oop/) | 🌱 Beginner → 🌿 Intermediate |
-| 3 | [DSA](/dsa/) | 🌱 Beginner |
-| 4 | Your language course | 🌿 Intermediate |
-| 5 | [DSA](/dsa/) | 🌿 Intermediate → 🌳 Advanced |
-| 6 | Your language course + [OOP](/oop/) | 🌳 Advanced (projects) |
+| 3 | [SQL](/sql/) | 🌱 Beginner |
+| 4 | [DSA](/dsa/) | 🌱 Beginner |
+| 5 | Your language course + [SQL](/sql/) | 🌿 Intermediate |
+| 6 | [DSA](/dsa/) | 🌿 Intermediate → 🌳 Advanced |
+| 7 | Your language course + [OOP](/oop/) + [SQL](/sql/) | 🌳 Advanced (projects) |
 
-Every course is split into three levels — **🌱 Beginner**, **🌿 Intermediate** and **🌳 Advanced** — and each lesson ends with exercises. The best way to learn is to type the code yourself and try the exercises before looking anything up.
+Every course is split into three levels — **🌱 Beginner**, **🌿 Intermediate** and **🌳 Advanced** — and each lesson ends with exercises and worked solutions. The best way to learn is to type the code yourself and try the exercises before looking anything up.

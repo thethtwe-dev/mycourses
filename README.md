@@ -15,8 +15,9 @@ Beginner-friendly programming courses, written in **English** first, with **Myan
 | 🐹 Go | 19 — basics → concurrency, HTTP, REST API project | [Read](https://thethtwe-dev.github.io/mycourses/go/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/go/) (in progress) |
 | 🧩 OOP | 10 — classes → SOLID, design patterns (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/oop/) | coming soon |
 | 🧠 DSA | 14 — Big-O → graphs, DP, backtracking (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/dsa/) | coming soon |
+| 🗄️ SQL | 14 — queries, design, window functions, indexes, PostgreSQL, Python/Go | [Read](https://thethtwe-dev.github.io/mycourses/sql/) | coming soon |
 
-Every course is split into **🌱 Beginner**, **🌿 Intermediate** and **🌳 Advanced** levels.
+Every course is split into **🌱 Beginner**, **🌿 Intermediate** and **🌳 Advanced** levels, and every exercise has a worked solution.
 
 More courses (NestJS and others) are planned.
 
@@ -31,7 +32,8 @@ mycourses/
 │   │   ├── beginner/              # 🌱 lessons: 01-xxx.md, 02-xxx.md, ...
 │   │   ├── intermediate/          # 🌿
 │   │   └── advanced/              # 🌳
-│   ├── go/   oop/   dsa/          # same layout
+│   ├── go/  oop/  dsa/  sql/      # same layout
+│   ├── public/sql/shop.sql        # sample database for the SQL course
 │   ├── my/                        # Myanmar version — mirrors the layout above
 │   │   ├── index.md
 │   │   ├── python/beginner/...
@@ -39,7 +41,9 @@ mycourses/
 │   └── .vitepress/
 │       ├── config.mts             # site settings, course list, languages, sidebar
 │       └── theme/                 # Myanmar font and custom styles
-├── .github/workflows/deploy.yml   # auto deploy to GitHub Pages
+├── scripts/check_code.py          # runs every code example (used by CI)
+├── scripts/fill_sql_results.py    # fills in SQL result tables
+├── .github/workflows/deploy.yml   # check → build → deploy to GitHub Pages
 └── package.json
 ```
 
@@ -99,12 +103,39 @@ For example, a NestJS course:
      { dir: 'go', text: 'Go' },
      { dir: 'oop', text: 'OOP' },
      { dir: 'dsa', text: 'DSA' },
+     { dir: 'sql', text: 'SQL' },
      { dir: 'nest', text: 'NestJS' }, // 👈 new
    ]
    ```
 3. Optionally add a card to `features` in `docs/index.md`
 
 The nav bar and sidebar update automatically. When you're ready for the Myanmar version, create `docs/my/nest/` — it shows up in the Myanmar nav as soon as the folder exists.
+
+## Checking the code examples
+
+Every Python, Go and SQL example is executed automatically before the site is deployed:
+
+```bash
+pip install pytest
+python3 scripts/check_code.py            # everything
+python3 scripts/check_code.py dsa/ go/   # only some courses
+```
+
+- **Python** blocks run in order (later blocks can use earlier definitions). Solutions use `assert`s, so they're really tested.
+- **Go** blocks are compiled; complete programs are compiled exactly as written.
+- **SQL** blocks run against SQLite with the sample shop database loaded; blocks marked `postgres` run on a real PostgreSQL in CI.
+- **Projects** (files marked with `file=...`) run their real test suites (`pytest`, `go test`).
+
+Mark intentional fragments with invisible HTML comments just before a code block:
+
+```md
+<!-- check: skip -->          don't check this block
+<!-- check: error -->         this block must fail (e.g. a constraint-violation demo)
+<!-- check: file=store.go --> part of a multi-file project
+<!-- check: postgres -->      run this SQL on PostgreSQL
+```
+
+For SQL lessons, write `{{result}}` on the line after a query and run `python3 scripts/fill_sql_results.py` to insert the real result table.
 
 ## Markdown extras
 

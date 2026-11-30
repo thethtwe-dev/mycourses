@@ -29,6 +29,9 @@ They are invisible on the website.
   <!-- check: skip-go -->       only skip Go blocks in the next group
   <!-- check: error -->         the next block MUST fail (demonstrates an error)
   <!-- check: file=store.py --> write the next block to a project file
+  <!-- check: postgres -->      run the next SQL block in PostgreSQL instead of SQLite
+                                (needs psql and the PGHOST/PGUSER/... environment
+                                variables; skipped with a warning otherwise)
 """
 from __future__ import annotations
 
@@ -282,10 +285,10 @@ def check_go(path: Path, blocks: list[Block], tmp: Path) -> list[str]:
 # ───────────────────────────── SQL ─────────────────────────────
 
 def check_sql(path: Path, blocks: list[Block]) -> list[str]:
-    todo = [b for b in blocks if b.lang == "sql" and not skipped(b)]
+    todo = [b for b in blocks if b.lang == "sql" and not skipped(b) and "postgres" not in b.flags]
     if not todo:
         return []
-    db = sqlite3.connect(":memory:")
+    db = sqlite3.connect(":memory:", isolation_level=None)  # autocommit, like the sqlite3 CLI
     if "/sql/" in path.as_posix() and SHOP_SQL.exists():
         db.executescript(SHOP_SQL.read_text(encoding="utf-8"))
     errors = []
@@ -300,6 +303,45 @@ def check_sql(path: Path, blocks: list[Block]) -> list[str]:
             errors.append(f"  line {b.line}: expected an SQL error, but it ran fine")
         elif "error" not in b.flags and not ok:
             errors.append(f"  line {b.line}: {msg}")
+    return errors
+
+
+# ───────────────────────────── PostgreSQL ─────────────────────────────
+
+def postgres_available() -> bool:
+    return shutil.which("psql") is not None and bool(os.environ.get("PGHOST"))
+
+
+def psql(args: list[str], sql: str | None = None, db: str = "postgres") -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", db, *args],
+        input=sql, capture_output=True, text=True, timeout=120,
+    )
+
+
+def check_postgres(path: Path, blocks: list[Block]) -> list[str]:
+    todo = [b for b in blocks if b.lang == "sql" and "postgres" in b.flags and not skipped(b)]
+    if not todo or not postgres_available():
+        return []
+    name = "check_" + re.sub(r"\W", "_", path.stem)[:40]
+    psql(["-c", f"DROP DATABASE IF EXISTS {name}"])
+    r = psql(["-c", f"CREATE DATABASE {name}"])
+    if r.returncode:
+        return [f"  could not create database: {r.stderr.strip()}"]
+    errors = []
+    try:
+        if "/sql/" in path.as_posix():
+            psql(["-f", str(SHOP_SQL)], db=name)
+        for b in todo:
+            r = psql([], sql=b.code, db=name)
+            failed = r.returncode != 0
+            if "error" in b.flags and not failed:
+                errors.append(f"  line {b.line}: expected a PostgreSQL error, but it ran fine")
+            elif "error" not in b.flags and failed:
+                msg = next((l for l in r.stderr.splitlines() if "ERROR" in l), r.stderr.strip())
+                errors.append(f"  line {b.line} (postgres): {msg}")
+    finally:
+        psql(["-c", f"DROP DATABASE IF EXISTS {name}"])
     return errors
 
 
@@ -352,7 +394,7 @@ def main() -> int:
             continue
         with tempfile.TemporaryDirectory() as t:
             tmp = Path(t)
-            problems = check_python(path, blocks) + check_sql(path, blocks)
+            problems = check_python(path, blocks) + check_sql(path, blocks) + check_postgres(path, blocks)
             if have_go:
                 problems += check_go(path, blocks, tmp)
             problems += check_projects(path, blocks, tmp)
@@ -365,6 +407,8 @@ def main() -> int:
             print(f"✅ {rel}")
     if not have_go:
         print("⚠️  Go is not installed — Go blocks were not checked")
+    if not postgres_available():
+        print("⚠️  PostgreSQL is not configured (PGHOST) — PostgreSQL blocks were not checked")
     print(f"\n{checked - failed}/{checked} lessons passed")
     return 1 if failed else 0
 

@@ -13,6 +13,7 @@ const courses = [
   { dir: 'go', text: 'Go' },
   { dir: 'oop', text: 'OOP' },
   { dir: 'dsa', text: 'DSA' },
+  { dir: 'sql', text: 'SQL' },
 ]
 
 // Lessons inside a course are grouped by level folder, in this order:
@@ -99,6 +100,7 @@ export default defineConfig({
   title: 'My Courses',
   base: '/mycourses/', // must match the GitHub repo name
   cleanUrls: true,
+  ignoreDeadLinks: [/\.sql$/], // downloadable files in docs/public, not pages
   lastUpdated: true,
 
   locales: {
