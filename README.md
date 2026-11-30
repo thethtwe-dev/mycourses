@@ -17,6 +17,8 @@ Beginner-friendly programming courses, written in **English** first, with **Myan
 | 🧠 DSA | 14 — Big-O → graphs, DP, backtracking (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/dsa/) | coming soon |
 | 🗄️ SQL | 14 — queries, design, window functions, indexes, PostgreSQL, Python/Go | [Read](https://thethtwe-dev.github.io/mycourses/sql/) | coming soon |
 | 🌿 Git | 13 — commits, branches, rebase, PRs, recovery, GitHub Actions | [Read](https://thethtwe-dev.github.io/mycourses/git/) | coming soon |
+| 🔌 REST APIs | 12 — HTTP, REST design, auth, caching, security, FastAPI, URL shortener project | [Read](https://thethtwe-dev.github.io/mycourses/api/) | coming soon |
+| 🐳 Docker | 12 — containers, Dockerfiles, Compose, HTTPS, CI/CD, deploying the shortener | [Read](https://thethtwe-dev.github.io/mycourses/docker/) | coming soon |
 
 Every course is split into **🌱 Beginner**, **🌿 Intermediate** and **🌳 Advanced** levels, and every exercise has a worked solution.
 
@@ -33,7 +35,7 @@ mycourses/
 │   │   ├── beginner/              # 🌱 lessons: 01-xxx.md, 02-xxx.md, ...
 │   │   ├── intermediate/          # 🌿
 │   │   └── advanced/              # 🌳
-│   ├── go/ oop/ dsa/ sql/ git/    # same layout
+│   ├── go/ oop/ dsa/ sql/ git/ api/ docker/   # same layout
 │   ├── public/sql/shop.sql        # sample database for the SQL course
 │   ├── my/                        # Myanmar version — mirrors the layout above
 │   │   ├── index.md
@@ -97,16 +99,12 @@ fmt.Println("hi")
 For example, a NestJS course:
 
 1. Create `docs/nest/index.md` (course introduction) and lessons in `docs/nest/beginner/`, `intermediate/`, `advanced/`
-2. Add one line to the `courses` list in `docs/.vitepress/config.mts`:
+2. Add one line to the `courses` list in `docs/.vitepress/config.mts` (`group` decides which dropdown in the top menu it appears in):
    ```ts
    const courses = [
-     { dir: 'python', text: 'Python' },
-     { dir: 'go', text: 'Go' },
-     { dir: 'oop', text: 'OOP' },
-     { dir: 'dsa', text: 'DSA' },
-     { dir: 'sql', text: 'SQL' },
-     { dir: 'git', text: 'Git' },
-     { dir: 'nest', text: 'NestJS' }, // 👈 new
+     // ...
+     { dir: 'docker', text: 'Docker & Deployment', group: 'Backend' },
+     { dir: 'nest', text: 'NestJS', group: 'Backend' }, // 👈 new
    ]
    ```
 3. Optionally add a card to `features` in `docs/index.md`
@@ -118,7 +116,7 @@ The nav bar and sidebar update automatically. When you're ready for the Myanmar 
 Every Python, Go, SQL, shell (Git) and YAML example is checked automatically before the site is deployed:
 
 ```bash
-pip install pytest pyyaml
+pip install pytest pyyaml "fastapi[standard]"
 python3 scripts/check_code.py            # everything
 python3 scripts/check_code.py dsa/ go/   # only some courses
 ```
@@ -127,7 +125,8 @@ python3 scripts/check_code.py dsa/ go/   # only some courses
 - **Go** blocks are compiled; complete programs are compiled exactly as written.
 - **SQL** blocks run against SQLite with the sample shop database loaded; blocks marked `postgres` run on a real PostgreSQL in CI.
 - **Shell** blocks marked `run` (the Git course) are executed in a fresh folder with their own Git identity.
-- **YAML** blocks (GitHub Actions workflows) are parsed to catch syntax errors.
+- **YAML** blocks are parsed; blocks marked `compose` are validated with `docker compose config`.
+- **Dockerfiles** in project lessons are built in CI (`CHECK_DOCKER=1`), started, and must answer an HTTP health check.
 - **Projects** (files marked with `file=...`) run their real test suites (`pytest`, `go test`).
 
 Mark intentional fragments with invisible HTML comments just before a code block:
@@ -138,6 +137,8 @@ Mark intentional fragments with invisible HTML comments just before a code block
 <!-- check: file=store.go --> part of a multi-file project
 <!-- check: postgres -->      run this SQL on PostgreSQL
 <!-- check: run -->           execute this bash block (add `, error` if it must fail)
+<!-- check: compose -->       validate with docker compose config
+<!-- check: file=Dockerfile, smoke=/health -->  build, run and health-check (CI)
 ```
 
 For SQL lessons, write `{{result}}` on the line after a query and run `python3 scripts/fill_sql_results.py` to insert the real result table.

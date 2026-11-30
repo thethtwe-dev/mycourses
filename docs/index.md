@@ -4,7 +4,7 @@ layout: home
 hero:
   name: My Courses
   text: Learn programming step by step
-  tagline: Python, Go, OOP, Data Structures & Algorithms, SQL and Git — from beginner to advanced
+  tagline: Python, Go, OOP, DSA, SQL, Git, REST APIs and Docker — from beginner to advanced
   actions:
     - theme: brand
       text: Start with Python
@@ -47,6 +47,16 @@ features:
     details: Version control every developer uses daily — commits, branches, merging, rebase, pull requests, recovering from mistakes and GitHub Actions.
     link: /git/
     linkText: Start learning
+  - icon: 🔌
+    title: HTTP & REST APIs
+    details: How the web works, designing clean REST APIs, authentication, validation, caching and security — and building one with FastAPI.
+    link: /api/
+    linkText: Start learning
+  - icon: 🐳
+    title: Docker & Deployment
+    details: Containers, Dockerfiles, Compose, HTTPS with Caddy and CI/CD pipelines — ship an app from your laptop to the internet.
+    link: /docker/
+    linkText: Start learning
 ---
 
 ## Suggested learning path
@@ -55,11 +65,10 @@ features:
 |---|---|---|
 | 1 | [Python](/python/) **or** [Go](/go/) | 🌱 Beginner |
 | 2 | [Git & GitHub](/git/) | 🌱 Beginner — start using Git for your own code |
-| 3 | [OOP](/oop/) | 🌱 Beginner → 🌿 Intermediate |
-| 4 | [SQL](/sql/) | 🌱 Beginner |
-| 5 | [DSA](/dsa/) | 🌱 Beginner |
-| 6 | Your language course + [SQL](/sql/) + [Git](/git/) | 🌿 Intermediate |
-| 7 | [DSA](/dsa/) | 🌿 Intermediate → 🌳 Advanced |
-| 8 | Your language course + [OOP](/oop/) + [SQL](/sql/) + [Git](/git/) | 🌳 Advanced (projects) |
+| 3 | [OOP](/oop/) + [SQL](/sql/) | 🌱 Beginner → 🌿 Intermediate |
+| 4 | [DSA](/dsa/) | 🌱 Beginner → 🌿 Intermediate |
+| 5 | [HTTP & REST APIs](/api/) | 🌱 Beginner → 🌿 Intermediate |
+| 6 | [Docker & Deployment](/docker/) | 🌱 Beginner → 🌿 Intermediate |
+| 7 | Everything at 🌳 Advanced — then build, test and deploy your own project | 🌳 Advanced |
 
 Every course is split into three levels — **🌱 Beginner**, **🌿 Intermediate** and **🌳 Advanced** — and each lesson ends with exercises and worked solutions. The best way to learn is to type the code yourself and try the exercises before looking anything up.

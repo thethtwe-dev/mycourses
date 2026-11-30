@@ -36,6 +36,7 @@ jobs:
       PGPORT: 5432
       PGUSER: postgres
       PGPASSWORD: postgres
+      CHECK_DOCKER: "1"          # build, run and health-check the Dockerfiles in project lessons
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -45,7 +46,7 @@ jobs:
         with:
           go-version: stable
           cache: false
-      - run: pip install pytest pyyaml
+      - run: pip install pytest pyyaml "fastapi[standard]"
       - run: python scripts/check_code.py
 
   # 2. Build the site (only after the code checks pass)

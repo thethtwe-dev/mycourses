@@ -32,6 +32,9 @@ They are invisible on the website.
   <!-- check: run -->           run the next ```bash block (shell/git commands). Runnable
                                 blocks of a lesson share one temporary folder and the
                                 current directory carries over between blocks
+  <!-- check: compose -->       validate the next YAML block with `docker compose config`
+  <!-- check: smoke=/health --> (on a Dockerfile project file) when CHECK_DOCKER=1, build the
+                                image, run it, and expect HTTP 200 from that path on port 8080
   <!-- check: postgres -->      run the next SQL block in PostgreSQL instead of SQLite
                                 (needs psql and the PGHOST/PGUSER/... environment
                                 variables; skipped with a warning otherwise)
@@ -420,7 +423,27 @@ def check_yaml(path: Path, blocks: list[Block]) -> list[str]:
             yaml.safe_load(b.code)
         except yaml.YAMLError as e:
             errors.append(f"  line {b.line}: invalid YAML: {str(e).splitlines()[0]}")
+            continue
+        if "compose" in b.flags and docker_available():
+            with tempfile.TemporaryDirectory() as t:
+                f = Path(t) / "compose.yaml"
+                f.write_text(b.code, encoding="utf-8")
+                # env files referenced by the example may not exist; create empty ones
+                for envfile in re.findall(r"env_file:\s*\n?\s*-?\s*([\w./-]+)", b.code):
+                    (Path(t) / envfile).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(t) / envfile).touch()
+                r = subprocess.run(["docker", "compose", "-f", str(f), "config", "-q"],
+                                   cwd=t, capture_output=True, text=True, timeout=60,
+                                   env={**os.environ, "POSTGRES_PASSWORD": "x", "DB_PASSWORD": "x"})
+                if r.returncode:
+                    errors.append(f"  line {b.line}: docker compose config: {r.stderr.strip()[:300]}")
     return errors
+
+
+def docker_available() -> bool:
+    if shutil.which("docker") is None:
+        return False
+    return subprocess.run(["docker", "info"], capture_output=True).returncode == 0
 
 
 # ───────────────────────────── Projects ─────────────────────────────
@@ -430,13 +453,14 @@ def check_projects(path: Path, blocks: list[Block], tmp: Path) -> list[str]:
     if not files:
         return []
     errors = []
+    proj_root = tmp / "project"
     for lang in ("python", "go"):
         group = [b for b in files if b.lang == lang]
         if not group:
             continue
-        proj = tmp / f"project-{lang}"
+        proj = proj_root
         proj.mkdir(parents=True, exist_ok=True)
-        for b in group:
+        for b in group + [x for x in files if x.lang not in ("python", "go")]:
             target = proj / b.filename
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(b.code, encoding="utf-8")
@@ -448,10 +472,62 @@ def check_projects(path: Path, blocks: list[Block], tmp: Path) -> list[str]:
             cmd = [["go", "vet", "./..."], ["go", "test", "-race", "./..."]]
         for c in cmd:
             r = subprocess.run(c, cwd=proj, capture_output=True, text=True, timeout=300)
+            if r.returncode == 5 and "pytest" in c:
+                continue                      # pytest exit 5 = no tests in this project; fine
             if r.returncode != 0:
                 errors.append(f"  project ({' '.join(c[:3])}) failed:")
                 errors += ["    " + l for l in (r.stdout + r.stderr).strip().splitlines()[-12:]]
                 break
+    errors += check_docker_project(path, files, proj_root)
+    return errors
+
+
+def check_docker_project(path: Path, files: list[Block], proj: Path) -> list[str]:
+    dockerfiles = [b for b in files if b.filename and b.filename.endswith("Dockerfile")]
+    if not dockerfiles:
+        return []
+    if not os.environ.get("CHECK_DOCKER") or not docker_available():
+        return []
+    proj.mkdir(parents=True, exist_ok=True)
+    for b in files:  # make sure every project file exists (non-python/go projects)
+        target = proj / b.filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(b.code, encoding="utf-8")
+    errors = []
+    for d in dockerfiles:
+        tag = "check-" + re.sub(r"\W", "-", path.stem).lower()
+        ctx = proj / Path(d.filename).parent
+        r = subprocess.run(["docker", "build", "-q", "-t", tag, "-f", str(proj / d.filename), str(ctx)],
+                           capture_output=True, text=True, timeout=900)
+        if r.returncode:
+            errors.append(f"  line {d.line}: docker build failed:")
+            errors += ["    " + l for l in (r.stdout + r.stderr).strip().splitlines()[-15:]]
+            continue
+        smoke = next((f.split("=", 1)[1] for f in d.flags if f.startswith("smoke=")), None)
+        if not smoke:
+            continue
+        name = tag + "-run"
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+        r = subprocess.run(["docker", "run", "-d", "--name", name, "-p", "18080:8080", tag],
+                           capture_output=True, text=True)
+        if r.returncode:
+            errors.append(f"  line {d.line}: docker run failed: {r.stderr.strip()}")
+            continue
+        import time
+        import urllib.request
+        ok = False
+        for _ in range(30):
+            try:
+                with urllib.request.urlopen(f"http://localhost:18080{smoke}", timeout=2) as resp:
+                    ok = resp.status == 200
+                    break
+            except Exception:  # noqa: BLE001
+                time.sleep(1)
+        if not ok:
+            logs = subprocess.run(["docker", "logs", name], capture_output=True, text=True)
+            errors.append(f"  line {d.line}: container did not answer 200 on {smoke}")
+            errors += ["    " + l for l in (logs.stdout + logs.stderr).strip().splitlines()[-10:]]
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
     return errors
 
 

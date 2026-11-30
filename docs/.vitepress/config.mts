@@ -9,13 +9,18 @@ import path from 'node:path'
 // in the Myanmar nav automatically once the folder exists.
 // ─────────────────────────────────────────────
 const courses = [
-  { dir: 'python', text: 'Python' },
-  { dir: 'go', text: 'Go' },
-  { dir: 'oop', text: 'OOP' },
-  { dir: 'dsa', text: 'DSA' },
-  { dir: 'sql', text: 'SQL' },
-  { dir: 'git', text: 'Git' },
+  { dir: 'python', text: 'Python', group: 'Languages' },
+  { dir: 'go', text: 'Go', group: 'Languages' },
+  { dir: 'oop', text: 'OOP', group: 'Fundamentals' },
+  { dir: 'dsa', text: 'Data Structures & Algorithms', group: 'Fundamentals' },
+  { dir: 'git', text: 'Git & GitHub', group: 'Fundamentals' },
+  { dir: 'sql', text: 'Databases & SQL', group: 'Backend' },
+  { dir: 'api', text: 'HTTP & REST APIs', group: 'Backend' },
+  { dir: 'docker', text: 'Docker & Deployment', group: 'Backend' },
 ]
+
+// Top navigation: one dropdown per group (in this order)
+const navGroups = ['Languages', 'Fundamentals', 'Backend']
 
 // Lessons inside a course are grouped by level folder, in this order:
 // docs/<course>/beginner/01-xxx.md, docs/<course>/intermediate/..., ...
@@ -85,10 +90,16 @@ function buildSidebar(loc: Locale, dir: string, text: string): DefaultTheme.Side
 }
 
 function nav(loc: Locale, homeText: string): DefaultTheme.NavItem[] {
-  return [
-    { text: homeText, link: `${urlBase(loc)}/` },
-    ...availableCourses(loc).map((c) => ({ text: c.text, link: `${urlBase(loc)}/${c.dir}/` })),
-  ]
+  const available = availableCourses(loc)
+  const groups = navGroups
+    .map((group) => ({
+      text: group,
+      items: available
+        .filter((c) => c.group === group)
+        .map((c) => ({ text: c.text, link: `${urlBase(loc)}/${c.dir}/`, activeMatch: `^${urlBase(loc)}/${c.dir}/` })),
+    }))
+    .filter((g) => g.items.length > 0)
+  return [{ text: homeText, link: `${urlBase(loc)}/` }, ...groups]
 }
 
 function sidebar(loc: Locale): DefaultTheme.Sidebar {
