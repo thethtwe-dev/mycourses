@@ -11,8 +11,8 @@ Beginner-friendly programming courses, written in **English** first, with **Myan
 
 | Course | Lessons | English | မြန်မာ |
 |---|---|---|---|
-| 🐍 Python | 20 — basics → decorators, async, CLI project | [Read](https://thethtwe-dev.github.io/mycourses/python/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/python/) (in progress) |
-| 🐹 Go | 19 — basics → concurrency, HTTP, REST API project | [Read](https://thethtwe-dev.github.io/mycourses/go/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/go/) (in progress) |
+| 🐍 Python | 20 — basics → decorators, async, CLI project | [Read](https://thethtwe-dev.github.io/mycourses/python/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/python/) ✅ |
+| 🐹 Go | 19 — basics → concurrency, HTTP, REST API project | [Read](https://thethtwe-dev.github.io/mycourses/go/) | coming soon |
 | 🧩 OOP | 10 — classes → SOLID, design patterns (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/oop/) | coming soon |
 | 🧠 DSA | 14 — Big-O → graphs, DP, backtracking (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/dsa/) | coming soon |
 | 🗄️ SQL | 14 — queries, design, window functions, indexes, PostgreSQL, Python/Go | [Read](https://thethtwe-dev.github.io/mycourses/sql/) | coming soon |
@@ -45,6 +45,7 @@ mycourses/
 │       ├── config.mts             # site settings, course list, languages, sidebar
 │       └── theme/                 # Myanmar font and custom styles
 ├── scripts/check_code.py          # runs every code example (used by CI)
+├── scripts/check_translation.py   # keeps docs/my/ code identical to English (CI)
 ├── scripts/fill_sql_results.py    # fills in SQL result tables
 ├── .github/workflows/deploy.yml   # check → build → deploy to GitHub Pages
 └── package.json
@@ -79,6 +80,13 @@ docs/my/go/intermediate/08-reflection.md     # Myanmar (same path under my/)
 Start the file with a heading such as `# Reflection`. The sidebar is built **automatically**: lessons are grouped by level (Beginner → Intermediate → Advanced) and sorted by file name, so keep the `01-`, `02-` prefixes. Also add a link to the course's `index.md` outline.
 
 Use the **same path** under `docs/my/` for the Myanmar translation, so the language switcher links the two pages together.
+
+Translations translate the prose only — **code blocks, `<!-- check -->` markers and relative links stay exactly as in English**. CI enforces this:
+
+```bash
+python3 scripts/check_translation.py          # every translated page
+python3 scripts/check_translation.py python/  # only one course
+```
 
 ### Showing Python and Go side by side
 

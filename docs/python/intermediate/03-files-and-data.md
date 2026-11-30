@@ -81,7 +81,7 @@ print(loaded["skills"])
 ```
 
 ::: info `ensure_ascii=False`
-Keeps Myanmar and other non-English text readable in the file instead of `မ...` escapes.
+Keeps Myanmar and other non-English text readable in the file instead of `\u1019...` escapes.
 :::
 
 ## CSV

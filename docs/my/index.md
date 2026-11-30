@@ -3,21 +3,30 @@ layout: home
 
 hero:
   name: My Courses
-  text: Programming ကို မြန်မာလို လေ့လာမယ်
-  tagline: အခြေခံကနေ လက်တွေ့အသုံးချနိုင်တဲ့အထိ
+  text: Programming ကို မြန်မာလို အဆင့်ဆင့် လေ့လာမယ်
+  tagline: အခြေခံကနေ အဆင့်မြင့်အထိ — သင်ခန်းစာတိုင်းမှာ လေ့ကျင့်ခန်းနဲ့ အဖြေတွေ ပါပါတယ်
   actions:
     - theme: brand
       text: Python စလေ့လာမယ်
       link: /my/python/
     - theme: alt
-      text: Go စလေ့လာမယ်
-      link: /my/go/
+      text: English version
+      link: /
 
 features:
-  - title: 🐍 Python
-    details: ရေးရလွယ်ပြီး AI/ML၊ data နဲ့ automation အတွက် လူကြိုက်အများဆုံး language
+  - icon: 🐍
+    title: Python
+    details: ဖတ်ရလွယ်၊ ရေးရလွယ်ပြီး AI/ML၊ data နဲ့ automation အတွက် လူကြိုက်အများဆုံး language ပါ။ ပထမဆုံး program ကနေ async နဲ့ CLI project အထိ သင်ခန်းစာ ၂၀။
     link: /my/python/
-  - title: 🐹 Go
-    details: မြန်ဆန်ပြီး concurrency ကောင်းတဲ့ backend နဲ့ cloud tools တွေအတွက် language
-    link: /my/go/
+    linkText: စလေ့လာမယ်
 ---
+
+## မြန်မာဘာသာ ဗားရှင်းအကြောင်း
+
+Course တွေကို မြန်မာလို တဖြည်းဖြည်း ဘာသာပြန်နေဆဲ ဖြစ်ပါတယ်။ ဘာသာပြန်ပြီးတဲ့ course တွေက ဒီစာမျက်နှာနဲ့ အပေါ်က menu မှာ အလိုအလျောက် ပေါ်လာပါမယ်။ မပြန်ရသေးတဲ့ course တွေ (Go, OOP, DSA, SQL, Git, REST APIs, Docker) ကို [English version](/) မှာ အခုပဲ ဖတ်လို့ရပါတယ်။
+
+**Code တွေကို ဘာသာမပြန်ထားပါဘူး။** Programming မှာ code၊ comment နဲ့ error message တွေက English နဲ့ပဲ ဖြစ်လေ့ရှိလို့ မူရင်းအတိုင်း ထားခဲ့ပါတယ်။ ဒါမှ တကယ့်လုပ်ငန်းခွင်မှာ တွေ့ရမယ့်ပုံစံနဲ့ တူမှာပါ။
+
+## လေ့လာနည်း
+
+Course တိုင်းကို **🌱 အခြေခံ**၊ **🌿 အလယ်အလတ်** နဲ့ **🌳 အဆင့်မြင့်** ဆိုပြီး အဆင့်သုံးဆင့် ခွဲထားပါတယ်။ သင်ခန်းစာတိုင်းရဲ့ နောက်ဆုံးမှာ လေ့ကျင့်ခန်းတွေနဲ့ အဖြေတွေ ပါပါတယ်။ အကောင်းဆုံး လေ့လာနည်းက code ကို ကိုယ်တိုင် ရိုက်ကြည့်ပြီး အဖြေမကြည့်ခင် လေ့ကျင့်ခန်းတွေကို အရင်ကြိုးစားကြည့်တာပါ။

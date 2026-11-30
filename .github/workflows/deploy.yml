@@ -47,6 +47,7 @@ jobs:
           go-version: stable
           cache: false
       - run: pip install pytest pyyaml "fastapi[standard]"
+      - run: python -u scripts/check_translation.py
       - run: python -u scripts/check_code.py
 
   # 2. Build the site (only after the code checks pass)
