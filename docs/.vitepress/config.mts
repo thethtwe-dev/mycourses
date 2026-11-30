@@ -101,18 +101,6 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
 
-  head: [
-    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
-    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
-    [
-      'link',
-      {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap',
-      },
-    ],
-  ],
-
   locales: {
     root: {
       label: 'English',

@@ -1,15 +1,42 @@
-/* မြန်မာစာ ဖတ်ရလွယ်အောင် font နဲ့ line-height ချိန်ထားတယ် */
+/* ─────────────────────────────────────────────
+   Fonts
+   - English (Latin): Ubuntu — self-hosted via @fontsource/ubuntu (see index.ts)
+   - Myanmar: Pyidaungsu 2.5.3 — self-hosted, SIL Open Font License (fonts/OFL.txt)
+
+   unicode-range makes the browser download Pyidaungsu only on pages that
+   actually contain Myanmar characters, so English pages stay light.
+   ───────────────────────────────────────────── */
+@font-face {
+  font-family: 'Pyidaungsu';
+  src: url('./fonts/Pyidaungsu-Regular.woff2') format('woff2');
+  font-weight: 100 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1000-109F, U+A9E0-A9FF, U+AA60-AA7F;
+}
+
+@font-face {
+  font-family: 'Pyidaungsu';
+  src: url('./fonts/Pyidaungsu-Bold.woff2') format('woff2');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1000-109F, U+A9E0-A9FF, U+AA60-AA7F;
+}
+
 :root {
-  --vp-font-family-base: 'Inter', 'Noto Sans Myanmar', 'Pyidaungsu', 'Myanmar Text', ui-sans-serif, system-ui, sans-serif;
+  /* Ubuntu draws the English text; Myanmar characters fall through to Pyidaungsu */
+  --vp-font-family-base: 'Ubuntu', 'Pyidaungsu', ui-sans-serif, system-ui, sans-serif;
 }
 
-.vp-doc p,
-.vp-doc li {
-  line-height: 1.9;
+/* Myanmar script needs more vertical room for stacked vowels and medials */
+html[lang='my'] .vp-doc p,
+html[lang='my'] .vp-doc li {
+  line-height: 2;
 }
 
-.vp-doc h1,
-.vp-doc h2,
-.vp-doc h3 {
-  line-height: 1.6;
+html[lang='my'] .vp-doc h1,
+html[lang='my'] .vp-doc h2,
+html[lang='my'] .vp-doc h3 {
+  line-height: 1.7;
 }

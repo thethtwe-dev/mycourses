@@ -131,4 +131,5 @@ Every push to `main` builds the site with GitHub Actions and publishes it to Git
 ## Built with
 
 - [VitePress](https://vitepress.dev)
-- [Noto Sans Myanmar](https://fonts.google.com/noto/specimen/Noto+Sans+Myanmar)
+- [Ubuntu](https://design.ubuntu.com/font) font (Ubuntu Font Licence) via [@fontsource/ubuntu](https://fontsource.org/fonts/ubuntu)
+- [Pyidaungsu](https://github.com/mcfnlp/Pyidaungsu) Myanmar font (SIL Open Font License) — self-hosted in `docs/.vitepress/theme/fonts/`
