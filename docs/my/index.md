@@ -47,11 +47,16 @@ features:
     details: Developer တိုင်း နေ့စဉ်သုံးတဲ့ version control — commit၊ branch၊ merge၊ rebase၊ pull request၊ အမှားတွေကနေ ပြန်ကောင်းအောင် လုပ်ခြင်းနဲ့ GitHub Actions။
     link: /my/git/
     linkText: စလေ့လာမယ်
+  - icon: 🔌
+    title: HTTP & REST APIs
+    details: Web ဘယ်လို အလုပ်လုပ်လဲ၊ သန့်ရှင်းတဲ့ REST API ဒီဇိုင်း၊ authentication၊ validation၊ caching နဲ့ security — ပြီးတော့ FastAPI နဲ့ တစ်ခု တည်ဆောက်ခြင်း။
+    link: /my/api/
+    linkText: စလေ့လာမယ်
 ---
 
 ## မြန်မာဘာသာ ဗားရှင်းအကြောင်း
 
-Course တွေကို မြန်မာလို တဖြည်းဖြည်း ဘာသာပြန်နေဆဲ ဖြစ်ပါတယ်။ ဘာသာပြန်ပြီးတဲ့ course တွေက ဒီစာမျက်နှာနဲ့ အပေါ်က menu မှာ အလိုအလျောက် ပေါ်လာပါမယ်။ မပြန်ရသေးတဲ့ course တွေ (REST APIs, Docker) ကို [English version](/) မှာ အခုပဲ ဖတ်လို့ရပါတယ်။
+Course တွေကို မြန်မာလို တဖြည်းဖြည်း ဘာသာပြန်နေဆဲ ဖြစ်ပါတယ်။ ဘာသာပြန်ပြီးတဲ့ course တွေက ဒီစာမျက်နှာနဲ့ အပေါ်က menu မှာ အလိုအလျောက် ပေါ်လာပါမယ်။ မပြန်ရသေးတဲ့ course တွေ (Docker) ကို [English version](/) မှာ အခုပဲ ဖတ်လို့ရပါတယ်။
 
 **Code တွေကို ဘာသာမပြန်ထားပါဘူး။** Programming မှာ code၊ comment နဲ့ error message တွေက English နဲ့ပဲ ဖြစ်လေ့ရှိလို့ မူရင်းအတိုင်း ထားခဲ့ပါတယ်။ ဒါမှ တကယ့်လုပ်ငန်းခွင်မှာ တွေ့ရမယ့်ပုံစံနဲ့ တူမှာပါ။
 
