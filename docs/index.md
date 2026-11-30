@@ -3,21 +3,21 @@ layout: home
 
 hero:
   name: My Courses
-  text: Programming ကို မြန်မာလို လေ့လာမယ်
-  tagline: အခြေခံကနေ လက်တွေ့အသုံးချနိုင်တဲ့အထိ
+  text: Learn programming step by step
+  tagline: From the basics to real-world projects
   actions:
     - theme: brand
-      text: Python စလေ့လာမယ်
+      text: Start Python
       link: /python/
     - theme: alt
-      text: Go စလေ့လာမယ်
+      text: Start Go
       link: /go/
 
 features:
   - title: 🐍 Python
-    details: ရေးရလွယ်ပြီး AI/ML၊ data နဲ့ automation အတွက် လူကြိုက်အများဆုံး language
+    details: Easy to read and write — the most popular language for AI/ML, data and automation.
     link: /python/
   - title: 🐹 Go
-    details: မြန်ဆန်ပြီး concurrency ကောင်းတဲ့ backend နဲ့ cloud tools တွေအတွက် language
+    details: Fast, simple and built for concurrency — great for backends, APIs and cloud tools.
     link: /go/
 ---

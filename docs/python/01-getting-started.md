@@ -1,57 +1,57 @@
-# ၁။ Python စတင်ခြင်း
+# 1. Getting Started with Python
 
-## Python install လုပ်ခြင်း
+## Installing Python
 
-[python.org](https://www.python.org/downloads/) ကနေ နောက်ဆုံး version ကို download လုပ်ပြီး install လုပ်ပါ။
+Download the latest version from [python.org](https://www.python.org/downloads/) and install it.
 
-::: tip Windows သုံးသူများ
-Install လုပ်တဲ့အခါ **"Add Python to PATH"** ကို အမှန်ခြစ်ပေးဖို့ မမေ့ပါနဲ့။
+::: tip Windows users
+During installation, don't forget to tick **"Add Python to PATH"**.
 :::
 
-Install ပြီးမပြီး terminal မှာ စစ်ကြည့်ပါ:
+Check that it installed correctly by running this in your terminal:
 
 ```bash
 python3 --version
 ```
 
-## ပထမဆုံး program
+## Your first program
 
-`hello.py` ဆိုတဲ့ file တစ်ခုဆောက်ပြီး ဒါကို ရေးပါ:
+Create a file named `hello.py` and write:
 
 ```python
-print("မင်္ဂလာပါ Python!")
+print("Hello, Python!")
 ```
 
-Run ကြည့်ပါ:
+Run it:
 
 ```bash
 python3 hello.py
 ```
 
-ရလဒ်:
+Output:
 
 ```
-မင်္ဂလာပါ Python!
+Hello, Python!
 ```
 
-## Variable များ
+## Variables
 
-Variable ဆိုတာ data တွေကို သိမ်းထားတဲ့ နာမည်ပါ။ Python မှာ type ကို ကြေညာစရာမလိုပါဘူး။
+A variable is a name that stores a piece of data. In Python you don't need to declare the type.
 
 ```python
-name = "ThetHtwe"     # str (စာသား)
-age = 25              # int (ကိန်းပြည့်)
-height = 5.8          # float (ဒဿမကိန်း)
+name = "ThetHtwe"     # str (text)
+age = 25              # int (whole number)
+height = 5.8          # float (decimal number)
 is_student = True     # bool (True / False)
 
-print(f"ကျွန်တော့်နာမည် {name} ပါ။ အသက် {age} နှစ်ပါ။")
+print(f"My name is {name}. I am {age} years old.")
 ```
 
-::: info f-string
-စာကြောင်းရှေ့မှာ `f` ထည့်ပြီး `{}` ထဲမှာ variable ထည့်ရင် အဲ့ဒီ value နဲ့ အစားထိုးပေးပါတယ်။
+::: info f-strings
+Put an `f` before a string, and any variable inside `{}` is replaced with its value.
 :::
 
-## လေ့ကျင့်ခန်း
+## Exercises
 
-1. သင့်နာမည်နဲ့ မွေးရပ်မြို့ကို variable နှစ်ခုမှာ သိမ်းပြီး f-string နဲ့ print ထုတ်ပါ။
-2. `type()` function ကိုသုံးပြီး variable တစ်ခုချင်းစီရဲ့ type ကို print ထုတ်ကြည့်ပါ။
+1. Store your name and your hometown in two variables and print them using an f-string.
+2. Use the `type()` function to print the type of each variable.

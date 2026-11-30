@@ -1,106 +1,112 @@
 # 📚 My Courses
 
-Programming သင်ခန်းစာများကို **မြန်မာဘာသာ** ဖြင့် ဖတ်ရလွယ်အောင် ရေးသားထားသော course site ဖြစ်ပါသည်။
+Beginner-friendly programming courses, written in **English** first, with **Myanmar (မြန်မာ)** versions added afterwards.
 
 🌐 **Site:** https://thethtwe-dev.github.io/mycourses/
+🇲🇲 **မြန်မာ version:** https://thethtwe-dev.github.io/mycourses/my/
 
 [![Deploy to GitHub Pages](https://github.com/thethtwe-dev/mycourses/actions/workflows/deploy.yml/badge.svg)](https://github.com/thethtwe-dev/mycourses/actions/workflows/deploy.yml)
 
 ## Courses
 
-| Course | အကြောင်းအရာ | Link |
-|---|---|---|
-| 🐍 Python | ရေးရလွယ်ပြီး AI/ML၊ data နဲ့ automation အတွက် လူကြိုက်အများဆုံး language | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/python/) |
-| 🐹 Go | မြန်ဆန်ပြီး concurrency ကောင်းတဲ့ backend နဲ့ cloud tools တွေအတွက် language | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/go/) |
+| Course | About | English | မြန်မာ |
+|---|---|---|---|
+| 🐍 Python | Easy to read and write — popular for AI/ML, data and automation | [Read](https://thethtwe-dev.github.io/mycourses/python/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/python/) |
+| 🐹 Go | Fast, simple and built for concurrency — great for backends and cloud tools | [Read](https://thethtwe-dev.github.io/mycourses/go/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/go/) |
 
-နောက်ပိုင်း course အသစ်များ (NestJS စသည်) ဆက်လက်ထည့်သွင်းပါမည်။
+More courses (NestJS and others) are coming.
 
-## Project ဖွဲ့စည်းပုံ
+## Project structure
 
 ```
 mycourses/
 ├── docs/
-│   ├── index.md                 # Home page
-│   ├── python/                  # Python course
-│   │   ├── index.md             # Course မိတ်ဆက်
-│   │   └── 01-getting-started.md
-│   ├── go/                      # Go course
+│   ├── index.md                   # English home page
+│   ├── python/                    # Python course (English)
 │   │   ├── index.md
 │   │   └── 01-getting-started.md
+│   ├── go/                        # Go course (English)
+│   │   ├── index.md
+│   │   └── 01-getting-started.md
+│   ├── my/                        # Myanmar version — same layout as above
+│   │   ├── index.md
+│   │   ├── python/
+│   │   └── go/
 │   └── .vitepress/
-│       ├── config.mts           # Site setting၊ course list၊ sidebar
-│       └── theme/               # မြန်မာ font နဲ့ style
-├── .github/workflows/deploy.yml # GitHub Pages auto deploy
+│       ├── config.mts             # Site settings, course list, languages, sidebar
+│       └── theme/                 # Myanmar font and custom styles
+├── .github/workflows/deploy.yml   # Auto deploy to GitHub Pages
 └── package.json
 ```
 
-## Local မှာ run ခြင်း
+## Run locally
 
-[Node.js](https://nodejs.org) 18 နှင့်အထက် လိုအပ်ပါသည်။
+Requires [Node.js](https://nodejs.org) 18 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-ပြီးရင် browser မှာ http://localhost:5173/mycourses/ ကို ဖွင့်ပါ။
+Then open http://localhost:5173/mycourses/ in your browser.
 
-| Command | လုပ်ဆောင်ချက် |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Local dev server (ပြင်တာနဲ့ ချက်ချင်းမြင်ရ) |
-| `npm run build` | Production အတွက် build |
-| `npm run preview` | Build ထားတာကို local မှာ ကြည့်ရန် |
+| `npm run dev` | Start the local dev server (changes show instantly) |
+| `npm run build` | Build the site for production |
+| `npm run preview` | Preview the production build locally |
 
-## သင်ခန်းစာအသစ် ထည့်ခြင်း
+## Adding a lesson
 
-`docs/<course>/` ထဲမှာ နံပါတ်တပ်ပြီး markdown file အသစ်ထည့်ပါ:
+Add a numbered markdown file to the course folder:
 
 ```
-docs/go/02-loops.md
+docs/go/02-loops.md        # English
+docs/my/go/02-loops.md     # Myanmar (same file name)
 ```
 
-File ရဲ့ ပထမဆုံးစာကြောင်းကို `# ၂။ Loop များ` လို ခေါင်းစဉ်ရေးပါ။ Sidebar မှာ အဲ့ဒီခေါင်းစဉ်နဲ့ **အလိုအလျောက်** ပေါ်လာပါမည်။ (File နာမည်အစဉ်အတိုင်း စီပေးသဖြင့် `01-`, `02-` စသည်ဖြင့် နံပါတ်တပ်ပေးပါ။)
+Start the file with a heading such as `# 2. Loops`. The sidebar is built **automatically** from these headings, sorted by file name — so keep the `01-`, `02-` prefixes.
 
-## Course အသစ် ထည့်ခြင်း
+Use the **same file name** in `docs/my/...` for the Myanmar translation, so the language switcher links the two pages together.
 
-ဥပမာ NestJS course ထည့်ရန်:
+## Adding a course
 
-1. `docs/nest/index.md` (course မိတ်ဆက်) ဆောက်ပါ
-2. `docs/.vitepress/config.mts` ထဲက `courses` list မှာ တစ်ကြောင်းထည့်ပါ:
+For example, a NestJS course:
+
+1. Create `docs/nest/index.md` (course introduction)
+2. Add one line to the `courses` list in `docs/.vitepress/config.mts`:
    ```ts
    const courses = [
      { dir: 'python', text: 'Python' },
      { dir: 'go', text: 'Go' },
-     { dir: 'nest', text: 'NestJS' }, // 👈 အသစ်
+     { dir: 'nest', text: 'NestJS' }, // 👈 new
    ]
    ```
-3. Home page မှာ card ပြချင်ရင် `docs/index.md` ရဲ့ `features` ထဲမှာ ထည့်ပါ
+3. Optionally add a card to `features` in `docs/index.md`
 
-Navigation bar နဲ့ sidebar ကို အလိုအလျောက် ထည့်ပေးပါမည်။
+The nav bar and sidebar update automatically. When you're ready for the Myanmar version, create `docs/my/nest/` — it shows up in the Myanmar nav as soon as the folder exists.
 
-## Markdown အထူးသုံးနည်းများ
+## Markdown extras
 
-VitePress ရဲ့ container များကို သုံးနိုင်ပါသည်:
+VitePress custom containers:
 
 ```md
-::: tip ခေါင်းစဉ်
-အကြံပြုချက်
+::: tip Title
+A helpful tip
 :::
 
 ::: warning
-သတိပြုရန်
+Something to watch out for
 :::
 
 ::: info
-မှတ်ချက်
+A note
 :::
 ```
 
 ## Deploy
 
-`main` branch ကို push လုပ်တိုင်း GitHub Actions က build လုပ်ပြီး GitHub Pages ပေါ် အလိုအလျောက် တင်ပေးပါသည်။
-
-> ပထမဆုံးအကြိမ်တွင် repo ၏ **Settings → Pages → Source** ကို **GitHub Actions** ဟု ရွေးပေးရန် လိုအပ်ပါသည်။
+Every push to `main` builds the site with GitHub Actions and publishes it to GitHub Pages.
 
 ## Built with
 

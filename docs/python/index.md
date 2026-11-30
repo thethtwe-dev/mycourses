@@ -1,18 +1,18 @@
 # Python Course
 
-Python ဟာ ရေးရလွယ်ပြီး ဖတ်ရလွယ်တဲ့ programming language တစ်ခုပါ။ AI/ML၊ data analysis၊ web backend နဲ့ automation script တွေမှာ အများဆုံးသုံးကြပါတယ်။
+Python is a programming language that is easy to write and easy to read. It is widely used for AI/ML, data analysis, web backends and automation scripts.
 
-## ဒီ course မှာ လေ့လာရမယ့်အရာများ
+## What you will learn
 
-- Python install လုပ်ခြင်းနဲ့ ပထမဆုံး program
-- Variable နဲ့ data type များ
-- Condition (`if`) နဲ့ loop (`for`, `while`)
-- Function များ
-- List, dictionary, tuple, set
-- File နဲ့ error handling
+- Installing Python and writing your first program
+- Variables and data types
+- Conditions (`if`) and loops (`for`, `while`)
+- Functions
+- Lists, dictionaries, tuples and sets
+- Working with files and handling errors
 
-## လိုအပ်ချက်
+## Requirements
 
-Programming အတွေ့အကြုံ မလိုပါဘူး။ ကွန်ပျူတာ တစ်လုံးနဲ့ စိတ်ဝင်စားမှုရှိရင် လုံလောက်ပါတယ်။
+No programming experience is needed. A computer and some curiosity are enough.
 
-👉 [ပထမဆုံးသင်ခန်းစာ စမယ်](./01-getting-started)
+👉 [Start the first lesson](./01-getting-started)

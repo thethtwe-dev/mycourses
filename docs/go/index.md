@@ -1,21 +1,21 @@
 # Go Course
 
-Go (Golang) ကို Google က ဖန်တီးခဲ့တာပါ။ ရိုးရှင်းတယ်၊ မြန်တယ်၊ concurrency (အလုပ်များကို ပြိုင်တူလုပ်ခြင်း) ကို built-in ထောက်ပံ့ထားတယ်။ Backend server၊ API၊ cloud နဲ့ DevOps tools တွေမှာ အများဆုံးသုံးကြပါတယ်။
+Go (Golang) was created at Google. It is simple, fast, and has built-in support for concurrency (doing many things at the same time). It is widely used for backend servers, APIs, cloud and DevOps tools.
 
-## ဒီ course မှာ လေ့လာရမယ့်အရာများ
+## What you will learn
 
-- Go install လုပ်ခြင်းနဲ့ ပထမဆုံး program
-- Variable၊ type နဲ့ constant များ
-- Condition နဲ့ loop
-- Function နဲ့ error handling
-- Array၊ slice နဲ့ map
-- Struct နဲ့ method
-- Interface
-- Goroutine နဲ့ channel
-- HTTP server ရေးခြင်း
+- Installing Go and writing your first program
+- Variables, types and constants
+- Conditions and loops
+- Functions and error handling
+- Arrays, slices and maps
+- Structs and methods
+- Interfaces
+- Goroutines and channels
+- Building an HTTP server
 
-## လိုအပ်ချက်
+## Requirements
 
-Programming အတွေ့အကြုံ မရှိလည်း ရပါတယ်။ တခြား language တစ်ခုခု သိထားရင်တော့ ပိုမြန်မြန် လိုက်နိုင်ပါမယ်။
+No programming experience is needed. If you already know another language, you will be able to move faster.
 
-👉 [ပထမဆုံးသင်ခန်းစာ စမယ်](./01-getting-started)
+👉 [Start the first lesson](./01-getting-started)
