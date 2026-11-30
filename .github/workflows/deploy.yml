@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # 1. Run every Python, Go and SQL example in the lessons (SQL on SQLite and PostgreSQL)
+  # 1. Run every Python, Go, SQL and TypeScript example in the lessons (SQL on SQLite and PostgreSQL)
   check:
     runs-on: ubuntu-latest
     services:
@@ -46,7 +46,14 @@ jobs:
         with:
           go-version: stable
           cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: scripts/nest-fixture/package-lock.json
       - run: pip install pytest pyyaml "fastapi[standard]"
+      - run: npm ci --no-audit --no-fund
+        working-directory: scripts/nest-fixture   # NestJS + TypeScript + Vitest for the nest lessons
       - run: python -u scripts/check_translation.py
       - run: python -u scripts/check_code.py
 

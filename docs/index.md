@@ -4,7 +4,7 @@ layout: home
 hero:
   name: My Courses
   text: Learn programming step by step
-  tagline: Python, Go, OOP, DSA, SQL, Git, REST APIs and Docker — from beginner to advanced
+  tagline: Python, Go, OOP, DSA, SQL, Git, REST APIs, Docker and NestJS — from beginner to advanced
   actions:
     - theme: brand
       text: Start with Python
@@ -57,6 +57,11 @@ features:
     details: Containers, Dockerfiles, Compose, HTTPS with Caddy and CI/CD pipelines — ship an app from your laptop to the internet.
     link: /docker/
     linkText: Start learning
+  - icon: 🦁
+    title: NestJS
+    details: Structured Node.js + TypeScript backends — modules, dependency injection, validation, TypeORM, JWT auth, OpenAPI, WebSockets and testing, ending with a Dockerised Bookmarks API.
+    link: /nest/
+    linkText: Start learning
 ---
 
 ## Suggested learning path
@@ -69,6 +74,7 @@ features:
 | 4 | [DSA](/dsa/) | 🌱 Beginner → 🌿 Intermediate |
 | 5 | [HTTP & REST APIs](/api/) | 🌱 Beginner → 🌿 Intermediate |
 | 6 | [Docker & Deployment](/docker/) | 🌱 Beginner → 🌿 Intermediate |
-| 7 | Everything at 🌳 Advanced — then build, test and deploy your own project | 🌳 Advanced |
+| 7 | [NestJS](/nest/) — for Node.js + TypeScript backends | 🌱 Beginner → 🌿 Intermediate |
+| 8 | Everything at 🌳 Advanced — then build, test and deploy your own project | 🌳 Advanced |
 
 Every course is split into three levels — **🌱 Beginner**, **🌿 Intermediate** and **🌳 Advanced** — and each lesson ends with exercises and worked solutions. The best way to learn is to type the code yourself and try the exercises before looking anything up.

@@ -17,6 +17,7 @@ const courses = [
   { dir: 'sql', text: 'Databases & SQL', group: 'Backend' },
   { dir: 'api', text: 'HTTP & REST APIs', group: 'Backend' },
   { dir: 'docker', text: 'Docker & Deployment', group: 'Backend' },
+  { dir: 'nest', text: 'NestJS', group: 'Backend' },
 ]
 
 // Top navigation: one dropdown per group (in this order)

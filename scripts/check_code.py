@@ -15,8 +15,13 @@ What it does
 * SQL     — every ```sql block is executed in order against an in-memory
             SQLite database. Lessons under docs/sql/ start with the sample
             shop database (docs/public/sql/shop.sql) already loaded.
+* TypeScript — ```ts blocks (the NestJS course). Loose snippets are type-checked
+            with tsc, each as its own module; "cannot find name" errors are
+            tolerated because snippets are often fragments. Needs
+            `npm ci` in scripts/nest-fixture (Nest 12, TypeScript 6, Vitest).
 * Projects — blocks marked with a file name are written to a folder and
-            tested for real (pytest for Python, go vet + go test for Go).
+            tested for real (pytest for Python, go vet + go test for Go,
+            tsc + vitest for TypeScript).
 
 Markers
 -------
@@ -35,6 +40,8 @@ They are invisible on the website.
   <!-- check: compose -->       validate the next YAML block with `docker compose config`
   <!-- check: smoke=/health --> (on a Dockerfile project file) when CHECK_DOCKER=1, build the
                                 image, run it, and expect HTTP 200 from that path on port 8080
+  <!-- check: docker-env=KEY=value --> (with smoke=) pass an environment variable to the
+                                container; may be repeated
   <!-- check: postgres -->      run the next SQL block in PostgreSQL instead of SQLite
                                 (needs psql and the PGHOST/PGUSER/... environment
                                 variables; skipped with a warning otherwise)
@@ -509,7 +516,11 @@ def check_docker_project(path: Path, files: list[Block], proj: Path) -> list[str
             continue
         name = tag + "-run"
         subprocess.run(["docker", "rm", "-f", name], capture_output=True)
-        r = subprocess.run(["docker", "run", "-d", "--name", name, "-p", "18080:8080", tag],
+        env_args = []
+        for f in sorted(d.flags):
+            if f.startswith("docker-env="):
+                env_args += ["-e", f.split("=", 1)[1]]
+        r = subprocess.run(["docker", "run", "-d", "--name", name, "-p", "18080:8080", *env_args, tag],
                            capture_output=True, text=True)
         if r.returncode:
             errors.append(f"  line {d.line}: docker run failed: {r.stderr.strip()}")
@@ -531,6 +542,142 @@ def check_docker_project(path: Path, files: list[Block], proj: Path) -> list[str
             errors.append(f"  line {d.line}: container did not answer 200 on {smoke}")
             errors += ["    " + l for l in (logs.stdout + logs.stderr).strip().splitlines()[-10:]]
         subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+    return errors
+
+
+# ───────────────────────────── TypeScript (NestJS) ─────────────────────────────
+
+TS_LANGS = ("ts", "typescript")
+NEST_FIXTURE = ROOT / "scripts" / "nest-fixture"
+# Errors that only mean "this snippet is a fragment of a bigger app"
+TS_NOISE = (
+    "TS2304",  # Cannot find name 'X'
+    "TS2552",  # Cannot find name 'X'. Did you mean 'Y'?
+    "TS2503",  # Cannot find namespace 'X'
+    "TS2582",  # Cannot find name 'describe' (test helpers outside a spec file)
+)
+TS_CONFIG = """{
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "resolvePackageJsonExports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2023",
+    "skipLibCheck": true,
+    "strict": true,
+    "strictPropertyInitialization": false,
+    "types": ["vitest/globals", "node"]
+  }
+}
+"""
+VITEST_CONFIG = """import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: { globals: true, root: './', include: ['**/*.spec.ts', '**/*.e2e-spec.ts'], testTimeout: 20000 },
+});
+"""
+
+
+def ts_tools() -> tuple[Path, Path] | None:
+    bin_dir = NEST_FIXTURE / "node_modules" / ".bin"
+    tsc, vitest = bin_dir / "tsc", bin_dir / "vitest"
+    return (tsc, vitest) if tsc.exists() and vitest.exists() else None
+
+
+def ts_prepare(folder: Path, files: dict[str, str]) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    defaults = {
+        "package.json": '{ "name": "lesson", "private": true, "type": "module" }\n',
+        "tsconfig.json": TS_CONFIG,
+        "vitest.config.ts": VITEST_CONFIG,
+    }
+    for name, text in {**defaults, **files}.items():
+        target = folder / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+    (folder / "node_modules").symlink_to(NEST_FIXTURE / "node_modules", target_is_directory=True)
+
+
+def tsc_errors(folder: Path, tsc: Path) -> list[str]:
+    r = subprocess.run([str(tsc), "-p", ".", "--noEmit", "--pretty", "false"],
+                       cwd=folder, capture_output=True, text=True, timeout=300)
+    # keep only the first line of each diagnostic
+    return [l for l in r.stdout.splitlines() if re.search(r"error TS\d+", l)]
+
+
+def check_typescript(path: Path, blocks: list[Block], tmp: Path) -> list[str]:
+    ts_blocks = [b for b in blocks if b.lang in TS_LANGS and not skipped(b)]
+    if not ts_blocks:
+        return []
+    tools = ts_tools()
+    if tools is None:
+        return []
+    tsc, vitest = tools
+    errors: list[str] = []
+
+    # 1. The project: every file= block, compiled strictly, then its tests are run
+    project = {b.filename: b.code for b in blocks
+               if b.filename and not skipped(b) and not b.filename.endswith("Dockerfile")}
+    if any(name.endswith(".ts") for name in project):
+        proj = tmp / "ts-project"
+        ts_prepare(proj, project)
+        errs = tsc_errors(proj, tsc)
+        if errs:
+            errors.append("  project (tsc) failed:")
+            errors += ["    " + e for e in errs[:12]]
+        elif any(re.search(r"\.(e2e-)?spec\.ts$", n) for n in project):
+            r = subprocess.run([str(vitest), "run", "--reporter=dot"], cwd=proj,
+                               capture_output=True, text=True, timeout=600)
+            if r.returncode:
+                errors.append("  project (vitest) failed:")
+                errors += ["    " + l for l in (r.stdout + r.stderr).strip().splitlines()[-25:]]
+
+    # 2. Loose snippets: each one is its own module; "missing name" errors are tolerated.
+    #    A relative import that names a project file of the lesson (by file name) is
+    #    pointed at that file, so the snippet is checked against the real types.
+    snippets = [b for b in ts_blocks if not b.filename]
+    if snippets:
+        snip = tmp / "ts-snippets"
+        project_ts = {n: c for n, c in project.items() if n.endswith(".ts")}
+
+        def relink(m: re.Match) -> str:
+            wanted = Path(m.group(2)).name.removesuffix(".js") + ".ts"
+            hits = [n for n in project_ts if Path(n).name == wanted]
+            if len(hits) != 1:
+                return m.group(0)
+            return f"{m.group(1)}../{hits[0].removesuffix('.ts')}.js{m.group(3)}"
+
+        files = dict(project_ts)
+        for n, b in enumerate(snippets):
+            code = re.sub(r"""(from\s+['"])(\.{1,2}/[^'"]+?\.js)(['"])""", relink, b.code)
+            files[f"snippets/s{n}.ts"] = code + "\nexport {};\n"
+        ts_prepare(snip, files)
+        found = tsc_errors(snip, tsc)
+        by_file: dict[int, list[str]] = {}
+        for e in found:
+            m = re.match(r"snippets/s(\d+)\.ts\((\d+),\d+\): error (TS\d+): (.*)", e)
+            if not m:
+                if not e.startswith("snippets/"):
+                    continue  # project files are checked strictly in step 1
+                errors.append(f"  {e}")
+                continue
+            n, line, code, msg = int(m.group(1)), int(m.group(2)), m.group(3), m.group(4)
+            if code in TS_NOISE:
+                continue
+            if code == "TS2307" and re.search(r"'\.\.?/", msg):
+                continue  # a relative import of a file that is not shown in the lesson
+            by_file.setdefault(n, []).append(f"{code}: {msg}  (block line +{line})")
+        for n, b in enumerate(snippets):
+            errs = by_file.get(n, [])
+            if "error" in b.flags:
+                if not errs:
+                    errors.append(f"  line {b.line}: expected a TypeScript error")
+            else:
+                errors += [f"  line {b.line}: {e}" for e in errs[:5]]
     return errors
 
 
@@ -556,6 +703,7 @@ def main() -> int:
                 problems += check_go(path, blocks, tmp)
             problems += check_shell(path, blocks, tmp) + check_yaml(path, blocks)
             problems += check_projects(path, blocks, tmp)
+            problems += check_typescript(path, blocks, tmp)
         checked += 1
         if problems:
             failed += 1
@@ -565,6 +713,8 @@ def main() -> int:
             print(f"✅ {rel}")
     if not have_go:
         print("⚠️  Go is not installed — Go blocks were not checked")
+    if ts_tools() is None:
+        print("⚠️  scripts/nest-fixture is not installed (npm ci) — TypeScript blocks were not checked")
     if not postgres_available():
         print("⚠️  PostgreSQL is not configured (PGHOST) — PostgreSQL blocks were not checked")
     print(f"\n{checked - failed}/{checked} lessons passed")
