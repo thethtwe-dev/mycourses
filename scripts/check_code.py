@@ -504,6 +504,7 @@ def check_docker_project(path: Path, files: list[Block], proj: Path) -> list[str
             errors += ["    " + l for l in (r.stdout + r.stderr).strip().splitlines()[-15:]]
             continue
         smoke = next((f.split("=", 1)[1] for f in d.flags if f.startswith("smoke=")), None)
+        print(f"   🐳 built {tag}", flush=True)
         if not smoke:
             continue
         name = tag + "-run"
@@ -523,6 +524,8 @@ def check_docker_project(path: Path, files: list[Block], proj: Path) -> list[str
                     break
             except Exception:  # noqa: BLE001
                 time.sleep(1)
+        if ok:
+            print(f"   🐳 {tag}: GET {smoke} → 200", flush=True)
         if not ok:
             logs = subprocess.run(["docker", "logs", name], capture_output=True, text=True)
             errors.append(f"  line {d.line}: container did not answer 200 on {smoke}")
