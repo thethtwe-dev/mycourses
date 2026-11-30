@@ -435,7 +435,7 @@ export class TrimPipe implements PipeTransform {
 }
 ```
 
-When both run, list `TrimPipe` before validation, so the rules see the trimmed values: `@Body(TrimPipe, new ValidationPipe())`. Global pipes run **before** parameter pipes.
+List `TrimPipe` before validation, so the rules see the trimmed values: `@Body(TrimPipe, new ValidationPipe())`. Careful with a **global** `ValidationPipe`: global pipes run *before* parameter pipes, so it would check the values before they're trimmed.
 :::
 
 ::: details Solution 2

@@ -4,7 +4,7 @@ layout: home
 hero:
   name: My Courses
   text: Programming ကို မြန်မာလို အဆင့်ဆင့် လေ့လာမယ်
-  tagline: Python၊ Go၊ OOP၊ DSA၊ SQL၊ Git၊ REST API နဲ့ Docker — အခြေခံကနေ အဆင့်မြင့်အထိ
+  tagline: Python၊ Go၊ OOP၊ DSA၊ SQL၊ Git၊ REST API၊ Docker နဲ့ NestJS — အခြေခံကနေ အဆင့်မြင့်အထိ
   actions:
     - theme: brand
       text: Python စလေ့လာမယ်
@@ -57,6 +57,11 @@ features:
     details: Container၊ Dockerfile၊ Compose၊ Caddy နဲ့ HTTPS၊ CI/CD pipeline — app တစ်ခုကို laptop ကနေ internet ပေါ်အထိ တင်ခြင်း။
     link: /my/docker/
     linkText: စလေ့လာမယ်
+  - icon: 🦁
+    title: NestJS
+    details: Node.js + TypeScript နဲ့ ဖွဲ့စည်းပုံကောင်းတဲ့ backend — module၊ dependency injection၊ validation၊ TypeORM၊ JWT auth၊ OpenAPI၊ WebSocket နဲ့ testing၊ နောက်ဆုံးမှာ Docker နဲ့ run တဲ့ Bookmarks API project။
+    link: /my/nest/
+    linkText: စလေ့လာမယ်
 ---
 
 ## အကြံပြုထားတဲ့ လေ့လာရေး လမ်းကြောင်း
@@ -69,7 +74,8 @@ features:
 | ၄ | [DSA](/my/dsa/) | 🌱 အခြေခံ → 🌿 အလယ်အလတ် |
 | ၅ | [HTTP & REST APIs](/my/api/) | 🌱 အခြေခံ → 🌿 အလယ်အလတ် |
 | ၆ | [Docker & Deployment](/my/docker/) | 🌱 အခြေခံ → 🌿 အလယ်အလတ် |
-| ၇ | 🌳 အဆင့်မြင့် အားလုံး — ပြီးရင် ကိုယ်ပိုင် project ကို တည်ဆောက်၊ test လုပ်ပြီး deploy လုပ်ပါ | 🌳 အဆင့်မြင့် |
+| ၇ | [NestJS](/my/nest/) — Node.js + TypeScript backend အတွက် | 🌱 အခြေခံ → 🌿 အလယ်အလတ် |
+| ၈ | 🌳 အဆင့်မြင့် အားလုံး — ပြီးရင် ကိုယ်ပိုင် project ကို တည်ဆောက်၊ test လုပ်ပြီး deploy လုပ်ပါ | 🌳 အဆင့်မြင့် |
 
 ## မြန်မာဘာသာ ဗားရှင်းအကြောင်း
 

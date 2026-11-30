@@ -19,7 +19,7 @@ Beginner-friendly programming courses, in **English** and **Myanmar (မြန�
 | 🌿 Git | 13 — commits, branches, rebase, PRs, recovery, GitHub Actions | [Read](https://thethtwe-dev.github.io/mycourses/git/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/git/) ✅ |
 | 🔌 REST APIs | 12 — HTTP, REST design, auth, caching, security, FastAPI, URL shortener project | [Read](https://thethtwe-dev.github.io/mycourses/api/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/api/) ✅ |
 | 🐳 Docker | 12 — containers, Dockerfiles, Compose, HTTPS, CI/CD, deploying the shortener | [Read](https://thethtwe-dev.github.io/mycourses/docker/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/docker/) ✅ |
-| 🦁 NestJS | 12 — TypeScript, DI, modules, validation, TypeORM, JWT, OpenAPI, WebSockets, Bookmarks API project | [Read](https://thethtwe-dev.github.io/mycourses/nest/) | 🔜 |
+| 🦁 NestJS | 12 — TypeScript, DI, modules, validation, TypeORM, JWT, OpenAPI, WebSockets, Bookmarks API project | [Read](https://thethtwe-dev.github.io/mycourses/nest/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/nest/) ✅ |
 
 Every course is split into **🌱 Beginner**, **🌿 Intermediate** and **🌳 Advanced** levels, and every exercise has a worked solution.
 
