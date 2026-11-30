@@ -45,7 +45,7 @@ jobs:
         with:
           go-version: stable
           cache: false
-      - run: pip install pytest
+      - run: pip install pytest pyyaml
       - run: python scripts/check_code.py
 
   # 2. Build the site (only after the code checks pass)

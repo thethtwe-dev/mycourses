@@ -29,6 +29,9 @@ They are invisible on the website.
   <!-- check: skip-go -->       only skip Go blocks in the next group
   <!-- check: error -->         the next block MUST fail (demonstrates an error)
   <!-- check: file=store.py --> write the next block to a project file
+  <!-- check: run -->           run the next ```bash block (shell/git commands). Runnable
+                                blocks of a lesson share one temporary folder and the
+                                current directory carries over between blocks
   <!-- check: postgres -->      run the next SQL block in PostgreSQL instead of SQLite
                                 (needs psql and the PGHOST/PGUSER/... environment
                                 variables; skipped with a warning otherwise)
@@ -345,6 +348,81 @@ def check_postgres(path: Path, blocks: list[Block]) -> list[str]:
     return errors
 
 
+# ───────────────────────────── Shell (git) ─────────────────────────────
+
+SHELL_LANGS = ("bash", "sh", "shell")
+
+
+def check_shell(path: Path, blocks: list[Block], tmp: Path) -> list[str]:
+    todo = [b for b in blocks if b.lang in SHELL_LANGS and "run" in b.flags and not skipped(b)]
+    if not todo:
+        return []
+    home = tmp / "home"
+    work = tmp / "work"
+    home.mkdir(parents=True, exist_ok=True)
+    work.mkdir(parents=True, exist_ok=True)
+    state = tmp / "cwd"
+    state.write_text(str(work))
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "HOME": str(home),
+        "TERM": "dumb",
+        "LANG": "C.UTF-8",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_EDITOR": "true",          # never open an editor
+        "GIT_PAGER": "cat",
+        "PAGER": "cat",
+        "GIT_TERMINAL_PROMPT": "0",
+        "WORK": str(work),             # lessons may use $WORK as a scratch root
+    }
+    # a fresh git identity, like a learner who followed lesson 1
+    for k, v in (("user.name", "Learner"), ("user.email", "learner@example.com"),
+                 ("init.defaultBranch", "main"), ("advice.detachedHead", "false")):
+        subprocess.run(["git", "config", "--global", k, v], env=env, check=True)
+
+    errors = []
+    for b in todo:
+        script = (
+            f'cd "$(cat {state})"\n'
+            f'trap \'pwd > {state}\' EXIT\n'
+            "set -eo pipefail\n" + b.code
+        )
+        try:
+            r = subprocess.run(["bash", "-c", script], env=env, capture_output=True,
+                               text=True, timeout=60, stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            errors.append(f"  line {b.line}: timed out")
+            continue
+        if os.environ.get("CHECK_SHOW_OUTPUT"):
+            print(f"--- {path.name}:{b.line} (exit {r.returncode})\n{r.stdout}{r.stderr}", end="")
+        if "error" in b.flags and r.returncode == 0:
+            errors.append(f"  line {b.line}: expected the commands to fail, but they succeeded")
+        elif "error" not in b.flags and r.returncode != 0:
+            out = (r.stdout + r.stderr).strip().splitlines()[-6:]
+            errors.append(f"  line {b.line}: exit code {r.returncode}")
+            errors += ["    " + l for l in out]
+    return errors
+
+
+# ───────────────────────────── YAML ─────────────────────────────
+
+def check_yaml(path: Path, blocks: list[Block]) -> list[str]:
+    todo = [b for b in blocks if b.lang in ("yaml", "yml") and not skipped(b)]
+    if not todo:
+        return []
+    try:
+        import yaml  # PyYAML
+    except ImportError:
+        return []
+    errors = []
+    for b in todo:
+        try:
+            yaml.safe_load(b.code)
+        except yaml.YAMLError as e:
+            errors.append(f"  line {b.line}: invalid YAML: {str(e).splitlines()[0]}")
+    return errors
+
+
 # ───────────────────────────── Projects ─────────────────────────────
 
 def check_projects(path: Path, blocks: list[Block], tmp: Path) -> list[str]:
@@ -397,6 +475,7 @@ def main() -> int:
             problems = check_python(path, blocks) + check_sql(path, blocks) + check_postgres(path, blocks)
             if have_go:
                 problems += check_go(path, blocks, tmp)
+            problems += check_shell(path, blocks, tmp) + check_yaml(path, blocks)
             problems += check_projects(path, blocks, tmp)
         checked += 1
         if problems:

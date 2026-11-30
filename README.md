@@ -16,6 +16,7 @@ Beginner-friendly programming courses, written in **English** first, with **Myan
 | 🧩 OOP | 10 — classes → SOLID, design patterns (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/oop/) | coming soon |
 | 🧠 DSA | 14 — Big-O → graphs, DP, backtracking (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/dsa/) | coming soon |
 | 🗄️ SQL | 14 — queries, design, window functions, indexes, PostgreSQL, Python/Go | [Read](https://thethtwe-dev.github.io/mycourses/sql/) | coming soon |
+| 🌿 Git | 13 — commits, branches, rebase, PRs, recovery, GitHub Actions | [Read](https://thethtwe-dev.github.io/mycourses/git/) | coming soon |
 
 Every course is split into **🌱 Beginner**, **🌿 Intermediate** and **🌳 Advanced** levels, and every exercise has a worked solution.
 
@@ -32,7 +33,7 @@ mycourses/
 │   │   ├── beginner/              # 🌱 lessons: 01-xxx.md, 02-xxx.md, ...
 │   │   ├── intermediate/          # 🌿
 │   │   └── advanced/              # 🌳
-│   ├── go/  oop/  dsa/  sql/      # same layout
+│   ├── go/ oop/ dsa/ sql/ git/    # same layout
 │   ├── public/sql/shop.sql        # sample database for the SQL course
 │   ├── my/                        # Myanmar version — mirrors the layout above
 │   │   ├── index.md
@@ -104,6 +105,7 @@ For example, a NestJS course:
      { dir: 'oop', text: 'OOP' },
      { dir: 'dsa', text: 'DSA' },
      { dir: 'sql', text: 'SQL' },
+     { dir: 'git', text: 'Git' },
      { dir: 'nest', text: 'NestJS' }, // 👈 new
    ]
    ```
@@ -113,10 +115,10 @@ The nav bar and sidebar update automatically. When you're ready for the Myanmar 
 
 ## Checking the code examples
 
-Every Python, Go and SQL example is executed automatically before the site is deployed:
+Every Python, Go, SQL, shell (Git) and YAML example is checked automatically before the site is deployed:
 
 ```bash
-pip install pytest
+pip install pytest pyyaml
 python3 scripts/check_code.py            # everything
 python3 scripts/check_code.py dsa/ go/   # only some courses
 ```
@@ -124,6 +126,8 @@ python3 scripts/check_code.py dsa/ go/   # only some courses
 - **Python** blocks run in order (later blocks can use earlier definitions). Solutions use `assert`s, so they're really tested.
 - **Go** blocks are compiled; complete programs are compiled exactly as written.
 - **SQL** blocks run against SQLite with the sample shop database loaded; blocks marked `postgres` run on a real PostgreSQL in CI.
+- **Shell** blocks marked `run` (the Git course) are executed in a fresh folder with their own Git identity.
+- **YAML** blocks (GitHub Actions workflows) are parsed to catch syntax errors.
 - **Projects** (files marked with `file=...`) run their real test suites (`pytest`, `go test`).
 
 Mark intentional fragments with invisible HTML comments just before a code block:
@@ -133,6 +137,7 @@ Mark intentional fragments with invisible HTML comments just before a code block
 <!-- check: error -->         this block must fail (e.g. a constraint-violation demo)
 <!-- check: file=store.go --> part of a multi-file project
 <!-- check: postgres -->      run this SQL on PostgreSQL
+<!-- check: run -->           execute this bash block (add `, error` if it must fail)
 ```
 
 For SQL lessons, write `{{result}}` on the line after a query and run `python3 scripts/fill_sql_results.py` to insert the real result table.

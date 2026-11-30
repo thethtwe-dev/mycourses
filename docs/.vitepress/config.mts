@@ -14,6 +14,7 @@ const courses = [
   { dir: 'oop', text: 'OOP' },
   { dir: 'dsa', text: 'DSA' },
   { dir: 'sql', text: 'SQL' },
+  { dir: 'git', text: 'Git' },
 ]
 
 // Lessons inside a course are grouped by level folder, in this order:
