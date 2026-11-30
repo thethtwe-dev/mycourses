@@ -6,6 +6,7 @@ Python's `for` loop and `with` statement both work through **protocols** — spe
 
 When you write `for x in obj`, Python does this behind the scenes:
 
+<!-- check: skip -->
 ```python
 it = iter(obj)          # calls obj.__iter__()
 while True:
@@ -85,6 +86,7 @@ It only groups **consecutive** items with the same key. Sort by the same key fir
 
 The `with` statement guarantees cleanup — closing files, releasing locks, ending database transactions — even if an error happens.
 
+<!-- check: skip -->
 ```python
 with open("data.txt", encoding="utf-8") as f:
     data = f.read()

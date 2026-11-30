@@ -12,6 +12,7 @@ def circle_area(r):
     return PI * r ** 2
 ```
 
+<!-- check: skip -->
 ```python
 # main.py
 import math_utils
@@ -77,6 +78,7 @@ my_app/
     └── payment.py
 ```
 
+<!-- check: skip -->
 ```python
 # main.py
 from shop.cart import Cart
@@ -93,6 +95,7 @@ from shop import payment
 pip install requests
 ```
 
+<!-- check: skip -->
 ```python
 import requests
 

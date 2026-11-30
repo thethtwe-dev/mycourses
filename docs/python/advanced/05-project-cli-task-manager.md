@@ -25,6 +25,7 @@ task_manager/
 
 ## The data model — `store.py`
 
+<!-- check: file=store.py -->
 ```python
 from __future__ import annotations
 
@@ -98,6 +99,7 @@ class TaskStore:
 
 `argparse` (standard library) parses commands and options and generates `--help` for free.
 
+<!-- check: file=tasks.py -->
 ```python
 import argparse
 import sys
@@ -157,6 +159,7 @@ if __name__ == "__main__":
 
 ## Tests — `test_store.py`
 
+<!-- check: file=test_store.py -->
 ```python
 import pytest
 from store import Priority, TaskNotFoundError, TaskStore

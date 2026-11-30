@@ -91,6 +91,7 @@ pip install mypy
 mypy main.py
 ```
 
+<!-- check: error -->
 ```python
 def add(a: int, b: int) -> int:
     return a + b

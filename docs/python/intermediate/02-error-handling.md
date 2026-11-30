@@ -2,6 +2,7 @@
 
 Errors that happen while a program runs are called **exceptions**. If you don't handle them, the program crashes.
 
+<!-- check: error -->
 ```python
 int("abc")       # ValueError
 10 / 0           # ZeroDivisionError
@@ -110,6 +111,7 @@ except:          # ❌ hides ALL errors, even typos and Ctrl+C
 
 Python style often prefers **EAFP** — "Easier to Ask Forgiveness than Permission":
 
+<!-- check: skip -->
 ```python
 # LBYL — Look Before You Leap
 if "email" in user:

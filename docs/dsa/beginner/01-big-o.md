@@ -54,6 +54,7 @@ A computer does roughly **100 million simple operations per second**. If `n = 10
 
 **1. Drop constants.** O(2n) → O(n). O(500) → O(1).
 
+<!-- check: skip -->
 ```python
 for x in nums: print(x)   # n
 for x in nums: print(x)   # n   → total 2n → O(n)

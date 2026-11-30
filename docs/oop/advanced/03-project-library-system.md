@@ -34,6 +34,7 @@ Design decisions:
 
 ## Step 2: Python implementation
 
+<!-- check: file=library.py -->
 ```python
 # library.py
 from __future__ import annotations
@@ -185,6 +186,7 @@ class Library:
 
 ### Using it
 
+<!-- check: file=example.py -->
 ```python
 from library import Book, Library, Member, STUDENT, STAFF
 
@@ -204,6 +206,7 @@ lib.return_copy(loan)
 
 Because `today` is injected, we can **time-travel** in tests:
 
+<!-- check: file=test_library.py -->
 ```python
 # test_library.py
 from datetime import date
@@ -271,6 +274,7 @@ def test_observers_are_notified(setup):
 
 ## Step 3: The same design in Go
 
+<!-- check: file=library.go -->
 ```go
 package library
 

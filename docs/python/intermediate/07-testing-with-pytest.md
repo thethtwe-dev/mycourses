@@ -10,6 +10,7 @@ pip install pytest
 
 ## Your first test
 
+<!-- check: file=calc.py -->
 ```python
 # calc.py
 def add(a, b):
@@ -21,6 +22,7 @@ def divide(a, b):
     return a / b
 ```
 
+<!-- check: file=test_calc.py -->
 ```python
 # test_calc.py
 import pytest
@@ -64,6 +66,7 @@ E       assert 4 == 5
 
 Run the same test with many inputs:
 
+<!-- check: file=test_calc_param.py -->
 ```python
 import pytest
 from calc import add
@@ -80,6 +83,7 @@ def test_add_many(a, b, expected):
 
 ## Fixtures — reusable setup
 
+<!-- check: file=test_cart.py -->
 ```python
 import pytest
 

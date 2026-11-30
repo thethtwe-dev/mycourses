@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""
+Check that the code examples in the course actually work.
+
+  python3 scripts/check_code.py            # check everything
+  python3 scripts/check_code.py dsa/ go/   # only paths containing these strings
+
+What it does
+------------
+* Python  — every ```python block of a lesson is executed in order, in one
+            shared namespace (so later blocks can use earlier definitions).
+* Go      — every ```go block is compiled on its own. Missing context such as
+            "undefined: x" is tolerated (blocks are often fragments), but
+            syntax and type errors fail the check.
+* SQL     — every ```sql block is executed in order against an in-memory
+            SQLite database. Lessons under docs/sql/ start with the sample
+            shop database (docs/public/sql/shop.sql) already loaded.
+* Projects — blocks marked with a file name are written to a folder and
+            tested for real (pytest for Python, go vet + go test for Go).
+
+Markers
+-------
+Put an HTML comment on the line(s) before a code block (or before a
+`::: code-group`, which then applies to every block in the group).
+They are invisible on the website.
+
+  <!-- check: skip -->          don't check the next block / group
+  <!-- check: skip-python -->   only skip Python blocks in the next group
+  <!-- check: skip-go -->       only skip Go blocks in the next group
+  <!-- check: error -->         the next block MUST fail (demonstrates an error)
+  <!-- check: file=store.py --> write the next block to a project file
+"""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import textwrap
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+SHOP_SQL = DOCS / "public" / "sql" / "shop.sql"
+
+MARKER = re.compile(r"<!--\s*check:\s*(.+?)\s*-->")
+FENCE = re.compile(r"^```(\w+)")
+
+
+@dataclass
+class Block:
+    lang: str
+    code: str
+    line: int
+    flags: set[str] = field(default_factory=set)
+    filename: str | None = None
+
+
+def parse(path: Path) -> list[Block]:
+    blocks: list[Block] = []
+    pending: set[str] = set()
+    group_flags: set[str] | None = None
+    filename: str | None = None
+    lines = path.read_text(encoding="utf-8").split("\n")
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m = MARKER.search(line)
+        if m:
+            for part in m.group(1).split(","):
+                part = part.strip()
+                if part.startswith("file="):
+                    filename = part[5:]
+                else:
+                    pending.add(part)
+            i += 1
+            continue
+        if line.startswith("::: code-group"):
+            group_flags, pending = pending, set()
+            i += 1
+            continue
+        if line.strip() == ":::" and group_flags is not None:
+            group_flags = None
+            i += 1
+            continue
+        f = FENCE.match(line)
+        if f:
+            fence = re.match(r"^(`{3,})", line).group(1)
+            lang = f.group(1).lower()
+            start = i + 1
+            j = start
+            while j < len(lines) and not lines[j].startswith(fence):
+                j += 1
+            flags = set(pending) | (group_flags or set())
+            blocks.append(Block(lang, "\n".join(lines[start:j]) + "\n", start, flags, filename))
+            pending, filename = set(), None
+            i = j + 1
+            continue
+        if line.strip():
+            pending, filename = set(), None  # markers must be right before a block
+        i += 1
+    return blocks
+
+
+def skipped(b: Block) -> bool:
+    return "skip" in b.flags or f"skip-{b.lang}" in b.flags
+
+
+# ───────────────────────────── Python ─────────────────────────────
+
+PY_RUNNER = r'''
+import builtins, io, itertools, contextlib, json, sys, traceback, __main__
+_answers = itertools.cycle(["5", "yes", "q", "y"])
+builtins.input = lambda prompt="": next(_answers)
+_blocks = json.load(open(sys.argv[1], encoding="utf-8"))
+_failed = 0
+for _b in _blocks:
+    _err = None
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(compile(_b["code"], f"line {_b['line']}", "exec"), vars(__main__))
+    except BaseException as e:  # noqa: BLE001
+        if isinstance(e, KeyboardInterrupt):
+            raise
+        _err = e
+    if _b["expect_error"] and _err is None:
+        print(f"  line {_b['line']}: expected an error, but the block ran fine"); _failed += 1
+    elif not _b["expect_error"] and _err is not None:
+        print(f"  line {_b['line']}: {type(_err).__name__}: {_err}"); _failed += 1
+sys.exit(1 if _failed else 0)
+'''
+
+
+def check_python(path: Path, blocks: list[Block]) -> list[str]:
+    import json
+
+    todo = [
+        {"code": b.code, "line": b.line, "expect_error": "error" in b.flags}
+        for b in blocks
+        if b.lang == "python" and not skipped(b) and not b.filename
+    ]
+    if not todo:
+        return []
+    with tempfile.TemporaryDirectory() as tmp:
+        data = Path(tmp) / "blocks.json"
+        data.write_text(json.dumps(todo), encoding="utf-8")
+        runner = Path(tmp) / "runner.py"
+        runner.write_text(PY_RUNNER, encoding="utf-8")
+        work = Path(tmp) / "work"
+        work.mkdir()
+        try:
+            r = subprocess.run(
+                [sys.executable, str(runner), str(data)],
+                cwd=work, capture_output=True, text=True, timeout=180,
+                stdin=subprocess.DEVNULL,
+            )
+        except subprocess.TimeoutExpired:
+            return ["  timed out after 180s"]
+    if r.returncode == 0:
+        return []
+    out = (r.stdout + r.stderr).rstrip().splitlines()
+    return out[-15:] or [f"  exit code {r.returncode}"]
+
+
+# ───────────────────────────── Go ─────────────────────────────
+
+GO_PKGS = {
+    "fmt": "fmt", "errors": "errors", "strings": "strings", "strconv": "strconv",
+    "os": "os", "slices": "slices", "maps": "maps", "sort": "sort", "math": "math",
+    "cmp": "cmp", "time": "time", "sync": "sync", "context": "context",
+    "http": "net/http", "json": "encoding/json", "log": "log", "io": "io",
+    "iter": "iter", "heap": "container/heap", "list": "container/list",
+    "rand": "math/rand/v2", "filepath": "path/filepath", "signal": "os/signal",
+    "syscall": "syscall", "atomic": "sync/atomic", "testing": "testing",
+    "httptest": "net/http/httptest", "sql": "database/sql", "bufio": "bufio",
+    "bytes": "bytes", "unicode": "unicode", "utf8": "unicode/utf8",
+}
+EXTERNAL = ("errgroup.", "uuid.", "calc.", "pgx.", "sqlx.", "chi.", "gin.", "sqlite.")
+GO_NOISE = (
+    "undefined:", "declared and not used", "imported and not used", "redeclared",
+    "missing return", "is not used", "too many errors", "has no field or method",
+    "no new variables", "not enough arguments", "assignment mismatch",
+    "invalid operation: operator ! not defined", "cannot use _ as value",
+)
+
+
+def go_imports(code: str) -> list[str]:
+    return sorted({p for p in GO_PKGS if re.search(r"(?<![\w.])" + p + r"\.[A-Z]", code)})
+
+
+def split_go(code: str) -> tuple[list[str], list[str]]:
+    """Split a Go snippet into top-level declarations and loose statements."""
+    lines = code.split("\n")
+    decls, stmts = [], []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if re.match(r"^(func|type|var|const)\b", line):
+            block = [line]
+            if re.sub(r"\s*//.*$", "", line).rstrip().endswith(("{", "(")):
+                i += 1
+                while i < len(lines) and lines[i] not in ("}", ")"):
+                    block.append(lines[i])
+                    i += 1
+                if i < len(lines):
+                    block.append(lines[i])
+            decls.append("\n".join(block))
+        elif line.startswith("import"):
+            if line.rstrip().endswith("("):
+                while i < len(lines) and lines[i] != ")":
+                    i += 1
+        elif line.startswith("package"):
+            pass
+        else:
+            stmts.append(line)
+        i += 1
+    return decls, stmts
+
+
+def go_build(code: str, workdir: Path) -> list[str]:
+    workdir.mkdir(parents=True, exist_ok=True)
+    (workdir / "go.mod").write_text("module snippet\n\ngo 1.24\n")
+    header = "package main\n\nimport (\n" + "".join(f'\t"{GO_PKGS[p]}"\n' for p in go_imports(code)) + ")\n\n"
+    (workdir / "main.go").write_text(header + code)
+    r = subprocess.run(["go", "build", "-o", os.devnull, "."], cwd=workdir, capture_output=True, text=True)
+    return [
+        l for l in (r.stdout + r.stderr).splitlines()
+        if l.startswith("./main.go") and not any(n in l for n in GO_NOISE)
+    ]
+
+
+def check_go(path: Path, blocks: list[Block], tmp: Path) -> list[str]:
+    errors = []
+    for n, b in enumerate(blocks):
+        if b.lang != "go" or skipped(b) or b.filename:
+            continue
+        if any(e in b.code for e in EXTERNAL):
+            continue
+        decls, stmts = split_go(b.code)
+        decls = [re.sub(r"^func main\(\)", "func main_()", d) for d in decls]
+        program = "\n\n".join(decls) + "\n\nfunc main() {\n" + "\n".join(stmts) + "\n}\n"
+        errs = go_build(program, tmp / f"go{n}")
+        if "error" in b.flags:
+            if not errs:
+                errors.append(f"  line {b.line}: expected a compile error")
+        else:
+            errors += [f"  line {b.line}: {e.split(': ', 1)[-1]}" for e in errs[:5]]
+    return errors
+
+
+# ───────────────────────────── SQL ─────────────────────────────
+
+def check_sql(path: Path, blocks: list[Block]) -> list[str]:
+    todo = [b for b in blocks if b.lang == "sql" and not skipped(b)]
+    if not todo:
+        return []
+    db = sqlite3.connect(":memory:")
+    if "/sql/" in path.as_posix() and SHOP_SQL.exists():
+        db.executescript(SHOP_SQL.read_text(encoding="utf-8"))
+    errors = []
+    for b in todo:
+        try:
+            db.executescript(b.code)
+            ok = True
+        except sqlite3.Error as e:
+            ok = False
+            msg = str(e)
+        if "error" in b.flags and ok:
+            errors.append(f"  line {b.line}: expected an SQL error, but it ran fine")
+        elif "error" not in b.flags and not ok:
+            errors.append(f"  line {b.line}: {msg}")
+    return errors
+
+
+# ───────────────────────────── Projects ─────────────────────────────
+
+def check_projects(path: Path, blocks: list[Block], tmp: Path) -> list[str]:
+    files = [b for b in blocks if b.filename and not skipped(b)]
+    if not files:
+        return []
+    errors = []
+    for lang in ("python", "go"):
+        group = [b for b in files if b.lang == lang]
+        if not group:
+            continue
+        proj = tmp / f"project-{lang}"
+        proj.mkdir(parents=True, exist_ok=True)
+        for b in group:
+            target = proj / b.filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(b.code, encoding="utf-8")
+        if lang == "python":
+            cmd = [[sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]]
+        else:
+            if not (proj / "go.mod").exists():
+                (proj / "go.mod").write_text("module project\n\ngo 1.24\n")
+            cmd = [["go", "vet", "./..."], ["go", "test", "-race", "./..."]]
+        for c in cmd:
+            r = subprocess.run(c, cwd=proj, capture_output=True, text=True, timeout=300)
+            if r.returncode != 0:
+                errors.append(f"  project ({' '.join(c[:3])}) failed:")
+                errors += ["    " + l for l in (r.stdout + r.stderr).strip().splitlines()[-12:]]
+                break
+    return errors
+
+
+# ───────────────────────────── main ─────────────────────────────
+
+def main() -> int:
+    only = sys.argv[1:]
+    files = sorted(p for p in DOCS.rglob("*.md") if "node_modules" not in p.parts)
+    failed = 0
+    checked = 0
+    have_go = shutil.which("go") is not None
+    for path in files:
+        rel = path.relative_to(DOCS).as_posix()
+        if only and not any(o in rel for o in only):
+            continue
+        blocks = parse(path)
+        if not blocks:
+            continue
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            problems = check_python(path, blocks) + check_sql(path, blocks)
+            if have_go:
+                problems += check_go(path, blocks, tmp)
+            problems += check_projects(path, blocks, tmp)
+        checked += 1
+        if problems:
+            failed += 1
+            print(f"❌ {rel}")
+            print("\n".join(problems))
+        else:
+            print(f"✅ {rel}")
+    if not have_go:
+        print("⚠️  Go is not installed — Go blocks were not checked")
+    print(f"\n{checked - failed}/{checked} lessons passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

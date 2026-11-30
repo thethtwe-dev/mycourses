@@ -4,6 +4,7 @@
 
 ## The problem
 
+<!-- check: skip -->
 ```python
 acc = BankAccount("Su")
 acc.balance = -1_000_000   # 😱 any code can break the rules

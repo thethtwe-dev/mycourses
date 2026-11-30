@@ -100,6 +100,7 @@ print(list(islice(fibonacci(), 10)))   # [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
 
 ### Reading huge files
 
+<!-- check: skip -->
 ```python
 def error_lines(path):
     with open(path, encoding="utf-8") as f:
