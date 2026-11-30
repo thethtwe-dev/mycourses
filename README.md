@@ -16,7 +16,7 @@ Beginner-friendly programming courses, written in **English** first, with **Myan
 | 🧩 OOP | 10 — classes → SOLID, design patterns (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/oop/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/oop/) ✅ |
 | 🧠 DSA | 14 — Big-O → graphs, DP, backtracking (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/dsa/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/dsa/) ✅ |
 | 🗄️ SQL | 14 — queries, design, window functions, indexes, PostgreSQL, Python/Go | [Read](https://thethtwe-dev.github.io/mycourses/sql/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/sql/) ✅ |
-| 🌿 Git | 13 — commits, branches, rebase, PRs, recovery, GitHub Actions | [Read](https://thethtwe-dev.github.io/mycourses/git/) | coming soon |
+| 🌿 Git | 13 — commits, branches, rebase, PRs, recovery, GitHub Actions | [Read](https://thethtwe-dev.github.io/mycourses/git/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/git/) ✅ |
 | 🔌 REST APIs | 12 — HTTP, REST design, auth, caching, security, FastAPI, URL shortener project | [Read](https://thethtwe-dev.github.io/mycourses/api/) | coming soon |
 | 🐳 Docker | 12 — containers, Dockerfiles, Compose, HTTPS, CI/CD, deploying the shortener | [Read](https://thethtwe-dev.github.io/mycourses/docker/) | coming soon |
 
