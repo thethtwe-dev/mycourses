@@ -11,52 +11,75 @@ import path from 'node:path'
 const courses = [
   { dir: 'python', text: 'Python' },
   { dir: 'go', text: 'Go' },
+  { dir: 'oop', text: 'OOP' },
+  { dir: 'dsa', text: 'DSA' },
 ]
+
+// Lessons inside a course are grouped by level folder, in this order:
+// docs/<course>/beginner/01-xxx.md, docs/<course>/intermediate/..., ...
+const levels = ['beginner', 'intermediate', 'advanced'] as const
 
 const docsDir = path.resolve(__dirname, '..')
 
 type Locale = {
   prefix: string // '' for English (root), 'my' for Myanmar
-  courseLabel: string
   introLabel: string
+  levelLabels: Record<(typeof levels)[number], string>
 }
 
-const en: Locale = { prefix: '', courseLabel: 'Course', introLabel: 'Introduction' }
-const my: Locale = { prefix: 'my', courseLabel: 'Course', introLabel: 'မိတ်ဆက်' }
+const en: Locale = {
+  prefix: '',
+  introLabel: 'Introduction',
+  levelLabels: { beginner: '🌱 Beginner', intermediate: '🌿 Intermediate', advanced: '🌳 Advanced' },
+}
+const my: Locale = {
+  prefix: 'my',
+  introLabel: 'မိတ်ဆက်',
+  levelLabels: { beginner: '🌱 အခြေခံ', intermediate: '🌿 အလယ်အလတ်', advanced: '🌳 အဆင့်မြင့်' },
+}
 
 const urlBase = (loc: Locale) => (loc.prefix ? `/${loc.prefix}` : '')
 const courseFolder = (loc: Locale, dir: string) => path.join(docsDir, loc.prefix, dir)
 const availableCourses = (loc: Locale) =>
   courses.filter((c) => fs.existsSync(courseFolder(loc, c.dir)))
 
-// Builds a sidebar from the .md files in a course folder, sorted by
-// file name (01-, 02-, ...). The first "# Heading" of each file is
-// used as the sidebar title.
-function buildSidebar(loc: Locale, dir: string, text: string): DefaultTheme.SidebarItem[] {
-  const folder = courseFolder(loc, dir)
-  const files = fs
+// Lists the lessons (.md files except index.md) in a folder, sorted by
+// file name (01-, 02-, ...). The first "# Heading" of each file is used
+// as the sidebar title.
+function lessonItems(folder: string, urlPrefix: string): DefaultTheme.SidebarItem[] {
+  if (!fs.existsSync(folder)) return []
+  return fs
     .readdirSync(folder)
     .filter((f) => f.endsWith('.md') && f !== 'index.md')
     .sort()
+    .map((f) => {
+      const content = fs.readFileSync(path.join(folder, f), 'utf-8')
+      const match = content.match(/^#\s+(.+)$/m)
+      return {
+        text: match ? match[1].trim() : f.replace(/\.md$/, ''),
+        link: `${urlPrefix}/${f.replace(/\.md$/, '')}`,
+      }
+    })
+}
 
-  const titleOf = (file: string) => {
-    const content = fs.readFileSync(path.join(folder, file), 'utf-8')
-    const match = content.match(/^#\s+(.+)$/m)
-    return match ? match[1].trim() : file.replace(/\.md$/, '')
-  }
+function buildSidebar(loc: Locale, dir: string, text: string): DefaultTheme.SidebarItem[] {
+  const folder = courseFolder(loc, dir)
+  const base = `${urlBase(loc)}/${dir}`
 
-  return [
+  const groups: DefaultTheme.SidebarItem[] = [
     {
-      text: `${text} ${loc.courseLabel}`,
-      items: [
-        { text: loc.introLabel, link: `${urlBase(loc)}/${dir}/` },
-        ...files.map((f) => ({
-          text: titleOf(f),
-          link: `${urlBase(loc)}/${dir}/${f.replace(/\.md$/, '')}`,
-        })),
-      ],
+      text: `${text}`,
+      items: [{ text: loc.introLabel, link: `${base}/` }, ...lessonItems(folder, base)],
     },
   ]
+
+  for (const level of levels) {
+    const items = lessonItems(path.join(folder, level), `${base}/${level}`)
+    if (items.length) {
+      groups.push({ text: loc.levelLabels[level], collapsed: false, items })
+    }
+  }
+  return groups
 }
 
 function nav(loc: Locale, homeText: string): DefaultTheme.NavItem[] {

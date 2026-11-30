@@ -9,12 +9,16 @@ Beginner-friendly programming courses, written in **English** first, with **Myan
 
 ## Courses
 
-| Course | About | English | မြန်မာ |
+| Course | Lessons | English | မြန်မာ |
 |---|---|---|---|
-| 🐍 Python | Easy to read and write — popular for AI/ML, data and automation | [Read](https://thethtwe-dev.github.io/mycourses/python/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/python/) |
-| 🐹 Go | Fast, simple and built for concurrency — great for backends and cloud tools | [Read](https://thethtwe-dev.github.io/mycourses/go/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/go/) |
+| 🐍 Python | 20 — basics → decorators, async, CLI project | [Read](https://thethtwe-dev.github.io/mycourses/python/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/python/) (in progress) |
+| 🐹 Go | 19 — basics → concurrency, HTTP, REST API project | [Read](https://thethtwe-dev.github.io/mycourses/go/) | [ဖတ်မယ်](https://thethtwe-dev.github.io/mycourses/my/go/) (in progress) |
+| 🧩 OOP | 10 — classes → SOLID, design patterns (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/oop/) | coming soon |
+| 🧠 DSA | 14 — Big-O → graphs, DP, backtracking (Python + Go) | [Read](https://thethtwe-dev.github.io/mycourses/dsa/) | coming soon |
 
-More courses (NestJS and others) are coming.
+Every course is split into **🌱 Beginner**, **🌿 Intermediate** and **🌳 Advanced** levels.
+
+More courses (NestJS and others) are planned.
 
 ## Project structure
 
@@ -22,20 +26,20 @@ More courses (NestJS and others) are coming.
 mycourses/
 ├── docs/
 │   ├── index.md                   # English home page
-│   ├── python/                    # Python course (English)
+│   ├── python/                    # one folder per course
+│   │   ├── index.md               # course introduction + outline
+│   │   ├── beginner/              # 🌱 lessons: 01-xxx.md, 02-xxx.md, ...
+│   │   ├── intermediate/          # 🌿
+│   │   └── advanced/              # 🌳
+│   ├── go/   oop/   dsa/          # same layout
+│   ├── my/                        # Myanmar version — mirrors the layout above
 │   │   ├── index.md
-│   │   └── 01-getting-started.md
-│   ├── go/                        # Go course (English)
-│   │   ├── index.md
-│   │   └── 01-getting-started.md
-│   ├── my/                        # Myanmar version — same layout as above
-│   │   ├── index.md
-│   │   ├── python/
-│   │   └── go/
+│   │   ├── python/beginner/...
+│   │   └── go/beginner/...
 │   └── .vitepress/
-│       ├── config.mts             # Site settings, course list, languages, sidebar
+│       ├── config.mts             # site settings, course list, languages, sidebar
 │       └── theme/                 # Myanmar font and custom styles
-├── .github/workflows/deploy.yml   # Auto deploy to GitHub Pages
+├── .github/workflows/deploy.yml   # auto deploy to GitHub Pages
 └── package.json
 ```
 
@@ -58,27 +62,43 @@ Then open http://localhost:5173/mycourses/ in your browser.
 
 ## Adding a lesson
 
-Add a numbered markdown file to the course folder:
+Add a numbered markdown file to the right **level folder** of a course:
 
 ```
-docs/go/02-loops.md        # English
-docs/my/go/02-loops.md     # Myanmar (same file name)
+docs/go/intermediate/08-reflection.md        # English
+docs/my/go/intermediate/08-reflection.md     # Myanmar (same path under my/)
 ```
 
-Start the file with a heading such as `# 2. Loops`. The sidebar is built **automatically** from these headings, sorted by file name — so keep the `01-`, `02-` prefixes.
+Start the file with a heading such as `# Reflection`. The sidebar is built **automatically**: lessons are grouped by level (Beginner → Intermediate → Advanced) and sorted by file name, so keep the `01-`, `02-` prefixes. Also add a link to the course's `index.md` outline.
 
-Use the **same file name** in `docs/my/...` for the Myanmar translation, so the language switcher links the two pages together.
+Use the **same path** under `docs/my/` for the Myanmar translation, so the language switcher links the two pages together.
+
+### Showing Python and Go side by side
+
+````md
+::: code-group
+```python [Python]
+print("hi")
+```
+
+```go [Go]
+fmt.Println("hi")
+```
+:::
+````
 
 ## Adding a course
 
 For example, a NestJS course:
 
-1. Create `docs/nest/index.md` (course introduction)
+1. Create `docs/nest/index.md` (course introduction) and lessons in `docs/nest/beginner/`, `intermediate/`, `advanced/`
 2. Add one line to the `courses` list in `docs/.vitepress/config.mts`:
    ```ts
    const courses = [
      { dir: 'python', text: 'Python' },
      { dir: 'go', text: 'Go' },
+     { dir: 'oop', text: 'OOP' },
+     { dir: 'dsa', text: 'DSA' },
      { dir: 'nest', text: 'NestJS' }, // 👈 new
    ]
    ```

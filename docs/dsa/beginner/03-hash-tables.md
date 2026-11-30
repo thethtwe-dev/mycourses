@@ -1,0 +1,289 @@
+# Hash Tables
+
+A **hash table** stores key → value pairs with **O(1) average** insert, delete and lookup. Python's `dict` and `set` and Go's `map` are hash tables. They are the single most useful data structure for making slow code fast.
+
+## How it works
+
+1. A **hash function** turns the key into a number.
+2. That number (mod the table size) picks a **bucket**.
+3. The value is stored in that bucket.
+
+```
+hash("apple") % 8 = 3        buckets
+hash("mango") % 8 = 6        0: 
+hash("kiwi")  % 8 = 3        1:
+                             2:
+                             3: ("apple", 500) → ("kiwi", 300)   ← collision: same bucket
+                             4:
+                             5:
+                             6: ("mango", 1200)
+                             7:
+```
+
+Two keys landing in the same bucket is a **collision**. A good hash function spreads keys evenly, so buckets stay short and lookups stay O(1). When the table gets too full, it **resizes** (doubles) and re-inserts everything — expensive, but rare, so the average stays O(1).
+
+### A tiny hash map from scratch
+
+::: code-group
+```python [Python]
+class HashMap:
+    def __init__(self, capacity=8):
+        self.buckets = [[] for _ in range(capacity)]
+        self.size = 0
+
+    def _bucket(self, key):
+        return self.buckets[hash(key) % len(self.buckets)]
+
+    def put(self, key, value):
+        bucket = self._bucket(key)
+        for i, (k, _) in enumerate(bucket):
+            if k == key:
+                bucket[i] = (key, value)     # update
+                return
+        bucket.append((key, value))
+        self.size += 1
+        if self.size > len(self.buckets) * 0.75:
+            self._resize()
+
+    def get(self, key, default=None):
+        for k, v in self._bucket(key):
+            if k == key:
+                return v
+        return default
+
+    def _resize(self):
+        old = [pair for b in self.buckets for pair in b]
+        self.buckets = [[] for _ in range(len(self.buckets) * 2)]
+        self.size = 0
+        for k, v in old:
+            self.put(k, v)
+```
+
+```go [Go]
+type entry struct {
+    key   string
+    value int
+}
+
+type HashMap struct {
+    buckets [][]entry
+    size    int
+}
+
+func NewHashMap() *HashMap { return &HashMap{buckets: make([][]entry, 8)} }
+
+func hashString(s string) uint {
+    var h uint
+    for _, c := range s {
+        h = h*31 + uint(c)
+    }
+    return h
+}
+
+func (m *HashMap) index(key string) int {
+    return int(hashString(key) % uint(len(m.buckets)))
+}
+
+func (m *HashMap) Put(key string, value int) {
+    i := m.index(key)
+    for j, e := range m.buckets[i] {
+        if e.key == key {
+            m.buckets[i][j].value = value
+            return
+        }
+    }
+    m.buckets[i] = append(m.buckets[i], entry{key, value})
+    m.size++
+    if float64(m.size) > float64(len(m.buckets))*0.75 {
+        m.resize()
+    }
+}
+
+func (m *HashMap) Get(key string) (int, bool) {
+    for _, e := range m.buckets[m.index(key)] {
+        if e.key == key {
+            return e.value, true
+        }
+    }
+    return 0, false
+}
+
+func (m *HashMap) resize() {
+    old := m.buckets
+    m.buckets = make([][]entry, len(old)*2)
+    m.size = 0
+    for _, b := range old {
+        for _, e := range b {
+            m.Put(e.key, e.value)
+        }
+    }
+}
+```
+:::
+
+In real code, always use the built-in `dict` / `map` — they're far more optimised. Building one once helps you understand why they're fast.
+
+---
+
+## Classic problems
+
+### Two Sum
+
+Find two indexes whose values add up to `target`. For each number, the "partner" we need is `target - num`. Store what we've seen in a hash map.
+
+::: code-group
+```python [Python]
+def two_sum(nums, target):
+    seen = {}                       # value → index
+    for i, num in enumerate(nums):
+        need = target - num
+        if need in seen:
+            return seen[need], i
+        seen[num] = i
+    return None
+
+print(two_sum([2, 7, 11, 15], 9))   # (0, 1)
+```
+
+```go [Go]
+func twoSum(nums []int, target int) (int, int, bool) {
+    seen := map[int]int{} // value → index
+    for i, num := range nums {
+        if j, ok := seen[target-num]; ok {
+            return j, i, true
+        }
+        seen[num] = i
+    }
+    return 0, 0, false
+}
+```
+:::
+
+O(n) instead of O(n²).
+
+### Valid anagram
+
+Two strings are anagrams if they have the same letter counts (`"listen"` / `"silent"`).
+
+::: code-group
+```python [Python]
+from collections import Counter
+
+def is_anagram(a, b):
+    return Counter(a) == Counter(b)
+```
+
+```go [Go]
+func isAnagram(a, b string) bool {
+    if len(a) != len(b) {
+        return false
+    }
+    count := map[rune]int{}
+    for _, c := range a {
+        count[c]++
+    }
+    for _, c := range b {
+        count[c]--
+        if count[c] < 0 {
+            return false
+        }
+    }
+    return true
+}
+```
+:::
+
+### Group anagrams
+
+Words that are anagrams share the same **sorted letters** — use that as the key.
+
+::: code-group
+```python [Python]
+from collections import defaultdict
+
+def group_anagrams(words):
+    groups = defaultdict(list)
+    for w in words:
+        groups["".join(sorted(w))].append(w)
+    return list(groups.values())
+
+print(group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]))
+# [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]
+```
+
+```go [Go]
+func groupAnagrams(words []string) [][]string {
+    groups := map[string][]string{}
+    for _, w := range words {
+        r := []rune(w)
+        slices.Sort(r)
+        key := string(r)
+        groups[key] = append(groups[key], w)
+    }
+    result := make([][]string, 0, len(groups))
+    for _, g := range groups {
+        result = append(result, g)
+    }
+    return result
+}
+```
+:::
+
+### Longest consecutive sequence
+
+Put everything in a set. Only start counting from numbers that are the **start** of a sequence (`n - 1` not in the set). Each number is visited at most twice → O(n).
+
+::: code-group
+```python [Python]
+def longest_consecutive(nums):
+    s = set(nums)
+    best = 0
+    for n in s:
+        if n - 1 not in s:              # start of a run
+            length = 1
+            while n + length in s:
+                length += 1
+            best = max(best, length)
+    return best
+
+print(longest_consecutive([100, 4, 200, 1, 3, 2]))   # 4 (1,2,3,4)
+```
+
+```go [Go]
+func longestConsecutive(nums []int) int {
+    set := map[int]bool{}
+    for _, n := range nums {
+        set[n] = true
+    }
+    best := 0
+    for n := range set {
+        if !set[n-1] {
+            length := 1
+            for set[n+length] {
+                length++
+            }
+            best = max(best, length)
+        }
+    }
+    return best
+}
+```
+:::
+
+## When to reach for a hash table
+
+- "Have I seen this before?" → **set**
+- "How many times does X appear?" → **counter map**
+- "Find a pair/partner" → **map of value → index**
+- "Group things that share a property" → **map of key → list**
+
+::: warning Keys must be hashable / comparable
+Python: keys must be immutable (`str`, `int`, `tuple` — not `list`). Go: keys must be comparable with `==` (not slices or maps).
+:::
+
+## Exercises
+
+1. **First unique character:** return the index of the first non-repeating character in a string.
+2. **Contains duplicate within k:** is there `i ≠ j` with `nums[i] == nums[j]` and `|i - j| ≤ k`?
+3. **Subarray sum equals k:** count contiguous subarrays summing to `k`. (Hint: prefix sums + a map of how often each prefix sum has appeared.)
+4. **Isomorphic strings:** can the letters of `s` be replaced to get `t`? (`"egg"`, `"add"` → true)
