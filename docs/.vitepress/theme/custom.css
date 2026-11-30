@@ -1,0 +1,15 @@
+/* မြန်မာစာ ဖတ်ရလွယ်အောင် font နဲ့ line-height ချိန်ထားတယ် */
+:root {
+  --vp-font-family-base: 'Inter', 'Noto Sans Myanmar', 'Pyidaungsu', 'Myanmar Text', ui-sans-serif, system-ui, sans-serif;
+}
+
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.9;
+}
+
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3 {
+  line-height: 1.6;
+}
