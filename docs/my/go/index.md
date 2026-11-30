@@ -44,7 +44,7 @@ Go ရေးဟန်အတိုင်း ရေးခြင်း — interfac
 
 ## ပြီးရင် ဘာဆက်လေ့လာမလဲ?
 
-- [OOP course](/oop/) — Go ရဲ့ composition နဲ့ interface တွေကို classic OOP နဲ့ နှိုင်းယှဉ်ကြည့်ပါ (English)
+- [OOP course](/my/oop/) — Go ရဲ့ composition နဲ့ interface တွေကို classic OOP နဲ့ နှိုင်းယှဉ်ကြည့်ပါ
 - [Data Structures & Algorithms](/dsa/) — ဥပမာတိုင်းကို Go နဲ့ Python နှစ်မျိုးလုံးနဲ့ (English)
 
 👉 [ပထမဆုံး သင်ခန်းစာ စမယ်](./beginner/01-getting-started)

@@ -45,7 +45,7 @@ Professional Python နည်းစနစ်တွေနဲ့ project အပြ
 
 ## ပြီးရင် ဘာဆက်လေ့လာမလဲ?
 
-- [OOP course](/oop/) — class၊ inheritance၊ SOLID နဲ့ design pattern များ (English)
+- [OOP course](/my/oop/) — class၊ inheritance၊ SOLID နဲ့ design pattern များ
 - [Data Structures & Algorithms](/dsa/) — coding interview တွေအတွက် အခြေခံ (English)
 
 👉 [ပထမဆုံး သင်ခန်းစာ စမယ်](./beginner/01-getting-started)
