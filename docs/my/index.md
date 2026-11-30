@@ -10,6 +10,9 @@ hero:
       text: Python စလေ့လာမယ်
       link: /my/python/
     - theme: alt
+      text: Go စလေ့လာမယ်
+      link: /my/go/
+    - theme: alt
       text: English version
       link: /
 
@@ -19,11 +22,16 @@ features:
     details: ဖတ်ရလွယ်၊ ရေးရလွယ်ပြီး AI/ML၊ data နဲ့ automation အတွက် လူကြိုက်အများဆုံး language ပါ။ ပထမဆုံး program ကနေ async နဲ့ CLI project အထိ သင်ခန်းစာ ၂၀။
     link: /my/python/
     linkText: စလေ့လာမယ်
+  - icon: 🐹
+    title: Go
+    details: မြန်ဆန်၊ ရိုးရှင်းပြီး concurrency အတွက် တည်ဆောက်ထားတဲ့ language — backend၊ API နဲ့ cloud tool တွေအတွက် အကောင်းဆုံး။ အခြေခံကနေ production ပုံစံ REST API အထိ သင်ခန်းစာ ၁၉။
+    link: /my/go/
+    linkText: စလေ့လာမယ်
 ---
 
 ## မြန်မာဘာသာ ဗားရှင်းအကြောင်း
 
-Course တွေကို မြန်မာလို တဖြည်းဖြည်း ဘာသာပြန်နေဆဲ ဖြစ်ပါတယ်။ ဘာသာပြန်ပြီးတဲ့ course တွေက ဒီစာမျက်နှာနဲ့ အပေါ်က menu မှာ အလိုအလျောက် ပေါ်လာပါမယ်။ မပြန်ရသေးတဲ့ course တွေ (Go, OOP, DSA, SQL, Git, REST APIs, Docker) ကို [English version](/) မှာ အခုပဲ ဖတ်လို့ရပါတယ်။
+Course တွေကို မြန်မာလို တဖြည်းဖြည်း ဘာသာပြန်နေဆဲ ဖြစ်ပါတယ်။ ဘာသာပြန်ပြီးတဲ့ course တွေက ဒီစာမျက်နှာနဲ့ အပေါ်က menu မှာ အလိုအလျောက် ပေါ်လာပါမယ်။ မပြန်ရသေးတဲ့ course တွေ (OOP, DSA, SQL, Git, REST APIs, Docker) ကို [English version](/) မှာ အခုပဲ ဖတ်လို့ရပါတယ်။
 
 **Code တွေကို ဘာသာမပြန်ထားပါဘူး။** Programming မှာ code၊ comment နဲ့ error message တွေက English နဲ့ပဲ ဖြစ်လေ့ရှိလို့ မူရင်းအတိုင်း ထားခဲ့ပါတယ်။ ဒါမှ တကယ့်လုပ်ငန်းခွင်မှာ တွေ့ရမယ့်ပုံစံနဲ့ တူမှာပါ။
 
